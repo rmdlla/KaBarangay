@@ -109,3 +109,132 @@
     </section>
   </main>
 </div>
+
+<!-- Registration overlay -->
+<div id="signup-overlay" class="signup-overlay" hidden>
+  <div class="signup-backdrop" id="signup-backdrop"></div>
+  <section class="signup-card" role="dialog" aria-modal="true" aria-labelledby="signup-heading">
+    <div class="signup-art">
+      <img src="shared/assets/SignUp.png" alt="KaBarangay community" />
+    </div>
+    <div class="signup-panel">
+      <button type="button" id="signup-return" class="signup-back" aria-label="Back to login">← Back to Login</button>
+      <div class="signup-brand">
+        <img src="shared/assets/KaBarangay Logo.png" alt="KaBarangay logo" />
+      </div>
+      <h2 id="signup-heading">Create Account</h2>
+      <p class="signup-caption">2-step resident sign up. ID verification and profile details later.</p>
+      <div class="signup-steps" aria-label="Registration progress">
+        <span id="signup-step1-indicator" class="active">① Account</span>
+        <span class="signup-line"></span>
+        <span id="signup-step2-indicator">② Address</span>
+      </div>
+      <form id="signup-form" novalidate>
+        <div id="signup-step1" class="signup-fields">
+          <div class="signup-grid three">
+            <label>First Name<input name="firstName" autocomplete="given-name" placeholder="First name" required /></label>
+            <label>Middle Name <small>(optional)</small><input name="middleName" placeholder="Optional" /></label>
+            <label>Last Name<input name="lastName" autocomplete="family-name" placeholder="Last name" required /></label>
+          </div>
+          <label>Mobile Number
+            <div class="signup-phone">
+              <span class="signup-dial-code">PH +63</span>
+              <input name="mobile" type="tel" inputmode="numeric" maxlength="12" placeholder="912 345 6789" aria-label="10-digit mobile number" required />
+            </div>
+          </label>
+          <div class="signup-grid two">
+            <label>Email Address<input name="email" type="email" autocomplete="email" placeholder="name@example.com" required /></label>
+            <label>Confirm Email<input name="confirmEmail" type="email" placeholder="Re-enter email address" required /></label>
+          </div>
+          <div class="signup-grid two">
+            <label>Password
+              <div class="signup-password">
+                <input name="password" type="password" autocomplete="new-password" placeholder="Min. 8 characters" required minlength="8" />
+                <button type="button" data-toggle="password" aria-label="Show password">Show</button>
+              </div>
+            </label>
+            <label>Confirm Password
+              <div class="signup-password">
+                <input name="confirmPassword" type="password" autocomplete="new-password" placeholder="Re-enter password" required />
+                <button type="button" data-toggle="confirmPassword" aria-label="Show confirmed password">Show</button>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div id="signup-step2" class="signup-fields" hidden>
+          <label>House No./Bldg No.<input name="house" placeholder="House or building number" /></label>
+          <label>Street/Purok<input name="street" placeholder="Street or purok" required /></label>
+
+          <label for="su-barangay-search">Barangay / City / Province / Region</label>
+          <div class="su-combo-wrap" id="su-addr-picker">
+            <div class="su-combo" role="combobox" aria-expanded="false" aria-haspopup="listbox" aria-owns="su-addr-popover">
+              <input
+                id="su-barangay-search"
+                type="text"
+                readonly
+                autocomplete="off"
+                placeholder="Click to select Region → Province → City → Barangay"
+                aria-controls="su-addr-popover"
+              />
+              <button id="su-barangay-clear" type="button" aria-label="Clear selected address">×</button>
+            </div>
+            <input type="hidden" id="su-barangay-id" name="barangayId" />
+
+            <!-- Cascading Search Dropdown Popover -->
+            <div id="su-addr-popover" class="su-addr-popover" hidden>
+              <div class="su-addr-tabs" role="tablist" aria-label="Address level">
+                <button type="button" class="su-addr-tab active" data-level="region" role="tab">Region</button>
+                <button type="button" class="su-addr-tab" data-level="province" role="tab" disabled>Province</button>
+                <button type="button" class="su-addr-tab" data-level="city" role="tab" disabled>City</button>
+                <button type="button" class="su-addr-tab" data-level="barangay" role="tab" disabled>Barangay</button>
+              </div>
+              <input
+                id="su-addr-filter"
+                type="text"
+                class="su-addr-filter"
+                placeholder="Search Region..."
+                autocomplete="off"
+              />
+              <ul id="su-barangay-list" class="su-addr-list" role="listbox"></ul>
+            </div>
+          </div>
+
+          <label>Zip code<input name="zip" inputmode="numeric" maxlength="4" placeholder="4-digit ZIP code" required /></label>
+          <label class="su-privacy">
+  <input id="su-privacy" type="checkbox" required />
+  <span>
+    I have read and agree to the
+    <a href="https://privacy.gov.ph/data-privacy-act/" target="_blank" rel="noopener noreferrer" data-legal-doc="privacy">RA 10173 Data Privacy Act</a>
+    and
+    <a href="https://www.officialgazette.gov.ph/2012/08/15/republic-act-no-10173/" target="_blank" rel="noopener noreferrer" data-legal-doc="terms">Terms &amp; Conditions</a>,
+    and consent to processing my registration details.
+  </span>
+</label>
+        </div>
+
+        <p id="su-error" class="signup-error" role="alert" hidden></p>
+        <p id="su-success" class="signup-success" role="status" hidden></p>
+        <button type="button" id="signup-next" class="signup-primary">Next</button>
+        <div id="signup-final-actions" class="signup-actions" hidden>
+          <button type="button" id="su-back-btn">← Back</button>
+          <button type="submit" class="signup-primary">Create Account</button>
+        </div>
+      </form>
+      <p class="signup-signin">Already have an account? <button type="button" id="signup-signin">Sign In</button></p>
+    </div>
+  </section>
+</div>
+
+<!-- Legal Notice Modal -->
+<div id="legal-modal" class="legal-modal" hidden>
+  <div class="legal-backdrop" id="legal-backdrop"></div>
+  <section class="legal-card" role="dialog" aria-modal="true" aria-labelledby="legal-title">
+    <h3 id="legal-title">Legal Notice</h3>
+    <div id="legal-body" class="legal-body"></div>
+    <div class="legal-actions">
+      <a id="legal-external-link" href="https://privacy.gov.ph/data-privacy-act/" target="_blank" rel="noopener noreferrer" class="legal-ext-link">Open Official Reference ↗</a>
+      <button type="button" id="legal-close-btn" class="signup-primary legal-close-btn">Close</button>
+    </div>
+  </section>
+</div>
