@@ -356,7 +356,8 @@ body.auth-active-mode {
 .signup-actions[hidden],
 .signup-error[hidden],
 .signup-success[hidden],
-#su-addr-popover[hidden] {
+#su-addr-popover[hidden],
+#su-role-wrap[hidden] {
   display: none !important;
 }
 
@@ -490,6 +491,10 @@ body.auth-active-mode {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
+.signup-mobile-role-grid:not(.two) {
+  display: block;
+}
+
 .signup-fields label {
   display: block;
   font-size: 11px;
@@ -502,7 +507,8 @@ body.auth-active-mode {
   color: #64748b;
 }
 
-.signup-fields input {
+.signup-fields input,
+.signup-fields select {
   display: block;
   box-sizing: border-box;
   width: 100%;
@@ -517,9 +523,31 @@ body.auth-active-mode {
   outline: none;
 }
 
-.signup-fields input:focus {
+.signup-fields select {
+  cursor: pointer;
+}
+
+.signup-fields input:focus,
+.signup-fields select:focus {
   border-color: #0038a8;
   box-shadow: 0 0 0 3px rgba(0, 56, 168, 0.13);
+}
+
+.signup-hint {
+  display: block;
+  margin-top: 4px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #b91c1c;
+}
+
+.signup-hint[hidden] {
+  display: none !important;
+}
+
+.is-mismatch {
+  border-color: #dc2626 !important;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12) !important;
 }
 
 .signup-phone {

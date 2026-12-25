@@ -140,6 +140,45 @@
     btn.setAttribute("aria-label", isVisible ? "Hide password" : "Show password");
   }
 
+  function isOfficialsMode() {
+    const hash = location.hash || "";
+    const query = hash.includes("?") ? hash.split("?")[1] : "";
+    const params = new URLSearchParams(query);
+    return (params.get("type") || "").toLowerCase() === "officials";
+  }
+
+  function applySignupRoleMode() {
+    const officialMode = isOfficialsMode();
+    const roleWrap = $("su-role-wrap");
+    const roleSelect = $("su-role");
+    const grid = $("signup-mobile-role-grid");
+    const heading = $("signup-heading");
+    const caption = $("signup-caption");
+    const submitBtn = $("signup-submit-btn");
+
+    if (heading) {
+      heading.textContent = officialMode ? "Official Registration" : "Create Account";
+    }
+    if (caption) {
+      caption.textContent = officialMode
+        ? "2-step official sign up. Your account will be reviewed before approval."
+        : "2-step resident sign up. ID verification and profile details later.";
+    }
+    if (submitBtn) {
+      submitBtn.textContent = officialMode ? "Submit for Review" : "Create Account";
+    }
+    if (roleWrap) {
+      roleWrap.hidden = !officialMode;
+    }
+    if (roleSelect) {
+      roleSelect.required = officialMode;
+      roleSelect.disabled = !officialMode;
+    }
+    if (grid) {
+      grid.classList.toggle("two", officialMode);
+    }
+  }
+
   async function psgcFetch(path, cacheKey) {
     const storageKey = `kb_psgc_${cacheKey}`;
     try {
@@ -254,7 +293,8 @@
     signupLastFocus = document.activeElement;
     overlay.hidden = false;
     setSignupStep(1);
-    if (location.hash !== "#auth/signup") {
+    applySignupRoleMode();
+    if (!location.hash.startsWith("#auth/signup")) {
       location.hash = "auth/signup";
     }
     $("signup-return")?.focus();
@@ -266,7 +306,7 @@
     const f = form.elements;
     for (const n of names) {
       const el = f.namedItem(n);
-      if (!el) continue;
+      if (!el || el.disabled) continue;
       if (!el.value.trim() || !el.checkValidity()) {
         feedback("error", `Please enter a valid ${n}.`);
         el.focus();
@@ -280,6 +320,8 @@
     const form = $("signup-form");
     if (!form || form.dataset.ready === "1") return;
     form.dataset.ready = "1";
+
+    applySignupRoleMode();
 
     $("signup-return")?.addEventListener("click", goToLoginRoute);
     $("signup-signin")?.addEventListener("click", goToLoginRoute);
@@ -338,19 +380,19 @@
     confirmPwEl?.addEventListener("blur", syncPasswordMismatch);
 
     $("signup-next")?.addEventListener("click", () => {
-      if (
-        !validateFields([
-          "firstName",
-          "lastName",
-          "mobile",
-          "email",
-          "confirmEmail",
-          "password",
-          "confirmPassword",
-        ])
-      ) {
-        return;
-      }
+      const fieldsToCheck = [
+        "firstName",
+        "lastName",
+        "mobile",
+        "email",
+        "confirmEmail",
+        "password",
+        "confirmPassword",
+      ];
+      if (isOfficialsMode()) fieldsToCheck.push("role");
+
+      if (!validateFields(fieldsToCheck)) return;
+
       const f = form.elements;
       const mobileDigits = f.namedItem("mobile").value.replace(/\D/g, "");
       if (!/^9\d{9}$/.test(mobileDigits)) {
@@ -722,10 +764,19 @@
         return;
       }
 
-      feedback("success", "Registration draft validated. Returning to Log in...");
+      const officialMode = isOfficialsMode();
+      if (officialMode) {
+        feedback(
+          "success",
+          "Registration submitted! Your account is under review. We will notify you via email once approved. Returning to Sign In..."
+        );
+      } else {
+        feedback("success", "Registration draft validated. Returning to Sign In...");
+      }
+
       signupRedirectTimer = setTimeout(() => {
         goToLoginRoute();
-      }, 750);
+      }, officialMode ? 2400 : 850);
     });
 
     document.querySelectorAll("[data-toggle]").forEach((btn) => {
@@ -766,7 +817,7 @@
       });
 
       window.addEventListener("hashchange", () => {
-        if (location.hash === "#auth/signup") {
+        if (location.hash.startsWith("#auth/signup")) {
           window.openSignupModal();
         } else if (location.hash === "#auth/login") {
           closeSignupOverlay(false);
@@ -858,7 +909,7 @@
       });
     }
 
-    if (subView === "signup" || location.hash === "#auth/signup") {
+    if (subView === "signup" || location.hash.startsWith("#auth/signup")) {
       window.openSignupModal();
     } else {
       closeSignupOverlay(false);
