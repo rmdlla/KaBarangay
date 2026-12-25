@@ -1,4 +1,8 @@
 (function () {
+  const API_BASE = "http://127.0.0.1:8000/api";
+  const TOKEN_KEY = "kb_access_token";
+  const USER_KEY = "kb_user";
+
   const PSGC_BASE = "https://psgc.cloud/api";
 
   const FALLBACK_LOCATIONS = {
@@ -114,6 +118,43 @@
 
   const $ = (id) => document.getElementById(id);
 
+  function normalizeSuffix(raw) {
+    const val = String(raw || "").trim();
+    if (!val) return null;
+    const map = {
+      jr: "Jr.",
+      "jr.": "Jr.",
+      sr: "Sr.",
+      "sr.": "Sr.",
+      ii: "II",
+      iii: "III",
+      iv: "IV",
+      v: "V",
+    };
+    return map[val.toLowerCase()] || val.slice(0, 16);
+  }
+
+  function formatUserFullName(user) {
+    if (!user) return "";
+    return [
+      user.first_name,
+      user.middle_name,
+      user.last_name,
+      normalizeSuffix(user.suffix),
+    ]
+      .map((part) => String(part || "").trim())
+      .filter(Boolean)
+      .join(" ");
+  }
+
+  function normalizePhMobile(raw) {
+    const digits = String(raw || "").replace(/\D/g, "");
+    if (/^639\d{9}$/.test(digits)) return `0${digits.slice(2)}`;
+    if (/^09\d{9}$/.test(digits)) return digits;
+    if (/^9\d{9}$/.test(digits)) return `0${digits}`;
+    return digits;
+  }
+
   function showMessage(el, text) {
     if (!el) return;
     el.textContent = text;
@@ -124,6 +165,124 @@
     showMessage($("su-error"), type === "error" ? message : "");
     showMessage($("su-success"), type === "success" ? message : "");
   }
+
+  function extractApiError(data, fallback) {
+    if (!data) return fallback;
+    if (typeof data.detail === "string") return data.detail;
+    if (Array.isArray(data.detail) && data.detail.length) {
+      return data.detail
+        .map((err) => {
+          const loc = Array.isArray(err?.loc) ? err.loc[err.loc.length - 1] : "";
+          const msg = err?.msg || err?.message || "Invalid input.";
+          return loc ? `${loc}: ${msg}` : msg;
+        })
+        .join(" ");
+    }
+    return data.message || fallback;
+  }
+
+  async function postJson(path, payload) {
+    let res;
+    try {
+      res = await fetch(`${API_BASE}${path}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+    } catch (_) {
+      throw new Error(
+        "Unable to reach the KaBarangay server. Ensure FastAPI is running on http://127.0.0.1:8000."
+      );
+    }
+
+    let data = null;
+    try {
+      data = await res.json();
+    } catch (_) {}
+
+    if (!res.ok) {
+      const err = new Error(extractApiError(data, `Request failed (${res.status}).`));
+      err.status = res.status;
+      err.data = data;
+      throw err;
+    }
+
+    return data;
+  }
+
+  function getAccessToken() {
+    try {
+      return localStorage.getItem(TOKEN_KEY) || "";
+    } catch (_) {
+      return "";
+    }
+  }
+
+  function getCachedUser() {
+    try {
+      const raw = localStorage.getItem(USER_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function saveSession(loginData) {
+    try {
+      if (loginData?.access_token) {
+        localStorage.setItem(TOKEN_KEY, loginData.access_token);
+      }
+      if (loginData?.user) {
+        localStorage.setItem(USER_KEY, JSON.stringify(loginData.user));
+      }
+    } catch (_) {}
+  }
+
+  function clearSession() {
+    try {
+      localStorage.removeItem(TOKEN_KEY);
+      localStorage.removeItem(USER_KEY);
+    } catch (_) {}
+  }
+
+  async function restoreSession() {
+    const token = getAccessToken();
+    if (!token) return null;
+
+    let res;
+    try {
+      res = await fetch(`${API_BASE}/auth/me`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+    } catch (_) {
+      return getCachedUser();
+    }
+
+    if (!res.ok) {
+      clearSession();
+      return null;
+    }
+
+    const user = await res.json();
+    try {
+      localStorage.setItem(USER_KEY, JSON.stringify(user));
+    } catch (_) {}
+    return user;
+  }
+
+  window.kbAuth = {
+    apiBase: API_BASE,
+    getToken: getAccessToken,
+    getUser: getCachedUser,
+    formatFullName: formatUserFullName,
+    clearSession,
+    restoreSession,
+    logout(redirectHash = "auth/login") {
+      clearSession();
+      document.body.classList.add("auth-active-mode");
+      location.hash = redirectHash;
+    },
+  };
 
   function slugify(str) {
     return String(str || "")
@@ -230,6 +389,7 @@
 
   let signupLastFocus = null;
   let signupRedirectTimer = null;
+  let loginRedirectTimer = null;
   let globalListenersBound = false;
 
   function setSignupStep(n) {
@@ -277,14 +437,42 @@
     if (modal) modal.hidden = true;
   }
 
-  function goToLoginRoute() {
+  function teardownAuthView() {
+    if (loginRedirectTimer) {
+      clearTimeout(loginRedirectTimer);
+      loginRedirectTimer = null;
+    }
     closeLegalModal();
     closeSignupOverlay(false);
+    document.body.classList.remove("auth-active-mode");
+  }
+
+  function goToLandingFallback() {
+    teardownAuthView();
+    if (typeof window.navigateTo === "function") {
+      window.navigateTo("landing");
+      return;
+    }
+    if (location.hash && location.hash !== "#") {
+      history.replaceState(null, "", location.pathname + location.search);
+      window.dispatchEvent(new HashChangeEvent("hashchange"));
+    }
+  }
+
+  function goToLoginRoute(prefillEmail) {
+    closeLegalModal();
+    closeSignupOverlay(false);
+    const suffixSelect = $("su-suffix");
+    if (suffixSelect) suffixSelect.value = "";
     document.body.classList.add("auth-active-mode");
     if (location.hash !== "#auth/login") {
       location.hash = "auth/login";
     }
-    $("auth-email")?.focus();
+    const emailEl = $("auth-email");
+    if (emailEl && prefillEmail) {
+      emailEl.value = prefillEmail;
+    }
+    emailEl?.focus();
   }
 
   window.openSignupModal = function () {
@@ -323,9 +511,9 @@
 
     applySignupRoleMode();
 
-    $("signup-return")?.addEventListener("click", goToLoginRoute);
-    $("signup-signin")?.addEventListener("click", goToLoginRoute);
-    $("signup-backdrop")?.addEventListener("click", goToLoginRoute);
+    $("signup-return")?.addEventListener("click", () => goToLoginRoute());
+    $("signup-signin")?.addEventListener("click", () => goToLoginRoute());
+    $("signup-backdrop")?.addEventListener("click", () => goToLoginRoute());
 
     $("legal-close-btn")?.addEventListener("click", closeLegalModal);
     $("legal-backdrop")?.addEventListener("click", closeLegalModal);
@@ -338,7 +526,6 @@
       });
     });
 
-    // Live mismatch highlighting for Email and Password
     const emailEl = form.elements.namedItem("email");
     const confirmEmailEl = form.elements.namedItem("confirmEmail");
     const emailHint = $("su-email-hint");
@@ -394,8 +581,8 @@
       if (!validateFields(fieldsToCheck)) return;
 
       const f = form.elements;
-      const mobileDigits = f.namedItem("mobile").value.replace(/\D/g, "");
-      if (!/^9\d{9}$/.test(mobileDigits)) {
+      const mobileDigits = normalizePhMobile(f.namedItem("mobile").value);
+      if (!/^09\d{9}$/.test(mobileDigits)) {
         return feedback(
           "error",
           "Enter a 10-digit Philippine mobile number beginning with 9."
@@ -417,10 +604,8 @@
 
     $("su-back-btn")?.addEventListener("click", () => setSignupStep(1));
 
-    // Cascading Region -> Province -> City -> Barangay Picker
     const search = $("su-barangay-search");
     const idInput = $("su-barangay-id");
-    const picker = $("su-addr-picker");
     const popover = $("su-addr-popover");
     const filterInput = $("su-addr-filter");
     const list = $("su-barangay-list");
@@ -742,7 +927,7 @@
       search?.focus();
     });
 
-    form.addEventListener("submit", (e) => {
+    form.addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!validateFields(["street", "zip"])) return;
 
@@ -764,19 +949,64 @@
         return;
       }
 
+      const f = form.elements;
+      const mobileNormalized = normalizePhMobile(f.namedItem("mobile").value);
+      const normalizedEmail = f.namedItem("email").value.trim().toLowerCase();
       const officialMode = isOfficialsMode();
-      if (officialMode) {
+      const requestedRole = officialMode
+        ? (f.namedItem("role")?.value || "staff").trim().toLowerCase()
+        : null;
+
+      const payload = {
+        first_name: f.namedItem("firstName").value.trim(),
+        middle_name: (f.namedItem("middleName")?.value || "").trim() || null,
+        last_name: f.namedItem("lastName").value.trim(),
+        suffix: normalizeSuffix(f.namedItem("suffix")?.value),
+        mobile: mobileNormalized,
+        email: normalizedEmail,
+        password: f.namedItem("password").value,
+        house_no: (f.namedItem("house")?.value || "").trim() || null,
+        street_purok: f.namedItem("street").value.trim(),
+        zip_code: zipVal,
+        privacy_accepted: true,
+        psgc_code: state.barangayCode || selectedId,
+        barangay_name: state.barangayName || search?.value.split(",")[0]?.trim() || "Barangay",
+        city_name: state.cityName || "City / Municipality",
+        province_name: state.provinceName || "Province",
+        region_name: state.regionName || "Region",
+        is_official_request: officialMode,
+        requested_role: requestedRole,
+      };
+
+      const submitBtn = $("signup-submit-btn");
+      const originalBtnText = submitBtn?.textContent || "";
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = officialMode ? "Submitting..." : "Creating account...";
+      }
+      feedback("", "");
+
+      try {
+        const result = await postJson("/auth/signup", payload);
+        const isPending = result?.status === "pending";
         feedback(
           "success",
-          "Registration submitted! Your account is under review. We will notify you via email once approved. Returning to Sign In..."
+          isPending
+            ? `${result.message} Returning to Sign In...`
+            : "Account created successfully. Returning to Sign In..."
         );
-      } else {
-        feedback("success", "Registration draft validated. Returning to Sign In...");
-      }
 
-      signupRedirectTimer = setTimeout(() => {
-        goToLoginRoute();
-      }, officialMode ? 2400 : 850);
+        signupRedirectTimer = setTimeout(() => {
+          goToLoginRoute(normalizedEmail);
+        }, isPending ? 2400 : 1000);
+      } catch (err) {
+        feedback("error", err.message || "Registration failed. Please try again.");
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = originalBtnText;
+        }
+      }
     });
 
     document.querySelectorAll("[data-toggle]").forEach((btn) => {
@@ -850,12 +1080,12 @@
         setEyeState(togglePwBtn, passwordInput, show);
       });
 
-      form.addEventListener("submit", (e) => {
+      form.addEventListener("submit", async (e) => {
         e.preventDefault();
         showMessage(errorBox, "");
         showMessage(successBox, "");
 
-        const email = emailInput.value.trim();
+        const email = emailInput.value.trim().toLowerCase();
         const password = passwordInput.value;
 
         if (!email || !password) {
@@ -864,10 +1094,37 @@
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
           return showMessage(errorBox, "Please enter a valid email address.");
         }
-        showMessage(
-          successBox,
-          `Ready to sign in as ${email}. Connect FastAPI /api/auth/login next.`
-        );
+
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const originalText = submitBtn?.textContent || "";
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = "Signing in...";
+        }
+
+        try {
+          const data = await postJson("/auth/login", { email, password });
+          saveSession(data);
+          const role = data?.user?.role || "resident";
+          const displayName = formatUserFullName(data?.user) || data?.user?.email || email;
+          showMessage(successBox, `Signed in as ${displayName} (${role}).`);
+
+          loginRedirectTimer = setTimeout(() => {
+            if (typeof window.onAuthSuccess === "function") {
+              teardownAuthView();
+              window.onAuthSuccess(data);
+            } else {
+              goToLandingFallback();
+            }
+          }, 500);
+        } catch (err) {
+          showMessage(errorBox, err.message || "Sign in failed. Please check your credentials.");
+        } finally {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = originalText;
+          }
+        }
       });
 
       forgotBtn?.addEventListener("click", () => {
@@ -895,8 +1152,7 @@
       });
 
       guestBtn?.addEventListener("click", () => {
-        closeSignupOverlay(false);
-        document.body.classList.remove("auth-active-mode");
+        teardownAuthView();
         if (typeof window.navigateTo === "function") {
           window.navigateTo("guest");
         }

@@ -474,7 +474,7 @@ body.auth-active-mode {
 .signup-fields {
   display: flex;
   flex-direction: column;
-  gap: 13px;
+  gap: 11px;
 }
 
 .signup-grid {
@@ -483,8 +483,8 @@ body.auth-active-mode {
   min-width: 0;
 }
 
-.signup-grid.three {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+.signup-grid.last-suffix-row {
+  grid-template-columns: minmax(0, 1fr) minmax(112px, 132px);
 }
 
 .signup-grid.two {
@@ -513,10 +513,10 @@ body.auth-active-mode {
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  margin-top: 5px;
+  margin-top: 4px;
   border: 1px solid #cbd5e1;
   border-radius: 7px;
-  padding: 10px 9px;
+  padding: 9px 10px;
   font: 12px inherit;
   background: #fff;
   color: #17233b;
@@ -554,7 +554,7 @@ body.auth-active-mode {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-top: 5px;
+  margin-top: 4px;
 }
 
 .signup-phone .signup-dial-code {
@@ -562,7 +562,7 @@ body.auth-active-mode {
   place-items: center;
   border: 1px solid #cbd5e1;
   border-radius: 7px;
-  min-height: 37px;
+  min-height: 36px;
   padding: 0 12px;
   background: #f8fafc;
   font-weight: 750;
@@ -580,7 +580,7 @@ body.auth-active-mode {
   align-items: center;
   border: 1px solid #cbd5e1;
   border-radius: 7px;
-  margin-top: 5px;
+  margin-top: 4px;
   overflow: hidden;
 }
 
@@ -881,16 +881,13 @@ body.auth-active-mode {
     overflow: auto;
     align-items: start;
   }
-  .signup-grid.three {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 
 @media (max-width: 440px) {
   .auth-providers {
     grid-template-columns: 1fr;
   }
-  .signup-grid.three,
+  .signup-grid.last-suffix-row,
   .signup-grid.two {
     grid-template-columns: 1fr;
   }

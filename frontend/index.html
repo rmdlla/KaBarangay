@@ -8,9 +8,9 @@
   <link rel="stylesheet" href="guest/guest.css" />
   <link rel="stylesheet" href="demo/demo.css" />
   <link rel="stylesheet" href="auth/auth.css" />
+  <link rel="stylesheet" href="admin/admin.css" />
 </head>
 <body>
-  <!-- Upper-Left Logo Only (Max Size, Zero Border/Box, Synced Fade on Scroll) -->
   <a href="#hero" class="upper-left-brand" id="upper-left-brand" aria-label="KaBarangay Home">
     <img
       src="shared/assets/KaBarangay Logo.png"
@@ -38,7 +38,6 @@
     </svg>
   </a>
 
-  <!-- Centered Compact Frosted Dynamic Island (Synchronized Stretch on Scroll) -->
   <header class="topbar" id="topbar">
     <div class="topbar-island" id="topbar-island">
       <div class="island-brand" id="island-brand" aria-hidden="true">
@@ -60,21 +59,14 @@
       </nav>
 
       <div class="nav-actions">
-        <div class="lang-toggle" title="Language Preview">
-          <!-- <span class="lang-active" onclick="toggleLang(this, 'EN')">EN</span> -->
-          <!-- <span class="lang-sep">|</span>
-          <span onclick="toggleLang(this, 'TL')">TL</span>
-        </div> -->
         <button class="btn-nav-link" onclick="navigateTo('auth', 'login')">Log In</button>
         <button class="btn btn-gold" onclick="navigateTo('auth', 'signup')">Sign Up</button>
       </div>
     </div>
   </header>
 
-  <!-- Active Screen Renders Here -->
   <main id="app-view"></main>
 
-  <!-- Shared Footer (Matched to Reference Layout) -->
   <footer class="site-footer" id="footer">
     <div class="footer-inner">
       <div class="footer-brand">
@@ -141,6 +133,7 @@
   <script src="guest/guest.js"></script>
   <script src="demo/demo.js"></script>
   <script src="auth/auth.js"></script>
+  <script src="admin/admin.js"></script>
   <script>
     (function () {
       const topbar = document.getElementById("topbar");
@@ -309,12 +302,53 @@
         requestSync();
       };
 
+      const ADMIN_ROLES = new Set(["admin", "super_admin", "barangay_captain"]);
+
+      window.onAuthSuccess = function (loginData) {
+        const role = (loginData?.user?.role || "").toLowerCase();
+        if (ADMIN_ROLES.has(role)) {
+          location.hash = "admin/approvals";
+          window.initAdminApprovalPage?.("#app-view");
+          return;
+        }
+        if (typeof window.navigateTo === "function") {
+          document.body.classList.remove("auth-active-mode");
+          window.navigateTo(role === "resident" ? "resident" : "official");
+        }
+      };
+
+      function syncAdminRoute() {
+        if (location.hash.startsWith("#admin/approvals")) {
+          window.initAdminApprovalPage?.("#app-view");
+        }
+      }
+
       window.addEventListener("scroll", requestSync, { passive: true });
       window.addEventListener("resize", requestSync, { passive: true });
-      window.addEventListener("hashchange", requestSync);
+      window.addEventListener("hashchange", () => {
+        requestSync();
+        syncAdminRoute();
+      });
 
       window.initPageTransitions();
       applyFrame();
+
+      window.kbSessionReady = (async function () {
+  const user = await window.kbAuth?.restoreSession?.();
+  window.kbCurrentUser = user || null;
+  if (user && typeof window.onAuthSessionRestored === "function") {
+    window.onAuthSessionRestored(user);
+  }
+  if (user && ADMIN_ROLES.has((user.role || "").toLowerCase())) {
+    if (!location.hash || location.hash === "#" || location.hash.startsWith("#auth/")) {
+      history.replaceState(null, "", "#admin/approvals");
+    }
+    window.initAdminApprovalPage?.("#app-view");
+    return user;
+  }
+  syncAdminRoute();
+  return user;
+})();
     })();
   </script>
 </body>

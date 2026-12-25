@@ -131,10 +131,21 @@
       </div>
       <form id="signup-form" novalidate>
         <div id="signup-step1" class="signup-fields">
-          <div class="signup-grid three">
-            <label>First Name<input name="firstName" autocomplete="given-name" placeholder="First name" required /></label>
-            <label>Middle Name <small>(optional)</small><input name="middleName" placeholder="Optional" /></label>
+          <label>First Name<input name="firstName" autocomplete="given-name" placeholder="First name" required /></label>
+          <label>Middle Name <small>(optional)</small><input name="middleName" placeholder="Optional" /></label>
+          <div class="signup-grid last-suffix-row">
             <label>Last Name<input name="lastName" autocomplete="family-name" placeholder="Last name" required /></label>
+            <label>Suffix <small>(optional)</small>
+              <select id="su-suffix" name="suffix" autocomplete="honorific-suffix">
+                <option value="">None</option>
+                <option value="Jr.">Jr.</option>
+                <option value="Sr.">Sr.</option>
+                <option value="II">II</option>
+                <option value="III">III</option>
+                <option value="IV">IV</option>
+                <option value="V">V</option>
+              </select>
+            </label>
           </div>
 
           <div class="signup-grid signup-mobile-role-grid" id="signup-mobile-role-grid">
