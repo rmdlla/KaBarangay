@@ -1,0 +1,378 @@
+<div class="gov-portal" id="demo-root">
+  <!-- Thin Sandbox Ribbon (Official Public Notice Style) -->
+  <div class="gov-sandbox-bar">
+    <span>
+      <strong>DEMO MODE &mdash; RESIDENT / VISITOR PORTAL</strong> &bull; Sample data for Barangay San Isidro (Demo Tenant) &bull; No real transactions or PII stored
+    </span>
+    <div class="gov-sandbox-actions">
+      <button type="button" class="gov-btn-sm gov-btn-outline-white" id="demo-reset-btn">Reset Data</button>
+      <button type="button" class="gov-btn-sm gov-btn-gold" onclick="navigateTo('guest')">Exit to Landing Page</button>
+    </div>
+  </div>
+
+  <!-- Official Masthead (DILG-Inspired Layout, KaBarangay Branded) -->
+  <header class="gov-header">
+    <div class="gov-header-inner">
+      <div class="gov-masthead-brand">
+        <div class="gov-emblem-pair" aria-hidden="true">
+          <div class="gov-emblem gov-emblem--kb">
+            <img
+              src="shared/assets/KaBarangay Logo.png"
+              alt="KaBarangay Logo"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+            />
+            <span class="gov-emblem-fallback" style="display:none;">KB</span>
+          </div>
+          <div class="gov-emblem gov-emblem--brgy">
+            <img
+              src="shared/assets/visual2.jpeg"
+              alt="Barangay Logo"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+            />
+            <span class="gov-emblem-fallback" style="display:none;">BRGY</span>
+          </div>
+        </div>
+
+        <div class="gov-masthead-copy">
+          <span class="gov-kicker">BARANGAY SAN ISIDRO &bull; RESIDENT PORTAL</span>
+          <h1 class="gov-brand-title">KaBarangay</h1>
+          <p class="gov-catchphrase">Digital Civic Services, Built for Every Barangay.</p>
+          <span class="gov-office-hours">Office Hours: Mon&ndash;Fri, 8:00 AM &ndash; 5:00 PM</span>
+        </div>
+      </div>
+
+      <div class="gov-header-right">
+        <div class="gov-user-pill">
+          <span class="gov-avatar">JD</span>
+          <div>
+            <strong>Juan Dela Cruz</strong>
+            <span>Verified Resident &bull; Purok 3</span>
+          </div>
+        </div>
+        <button type="button" class="gov-btn-sos" data-gov-nav="incidents">
+          &#9888; Emergency / Report
+        </button>
+      </div>
+    </div>
+    <div class="gov-header-accent" aria-hidden="true"></div>
+  </header>
+
+  <!-- Main Workspace: Sidebar + Content -->
+  <div class="gov-layout">
+    <aside class="gov-sidebar" aria-label="Resident Portal Navigation">
+      <nav class="gov-nav">
+        <button type="button" class="gov-nav-item is-active" data-gov-tab="home">
+          <span class="gov-nav-ico">&#127968;</span> Home Dashboard
+        </button>
+        <button type="button" class="gov-nav-item" data-gov-tab="documents">
+          <span class="gov-nav-ico">&#128196;</span> Document Requests
+        </button>
+        <button type="button" class="gov-nav-item" data-gov-tab="incidents">
+          <span class="gov-nav-ico">&#128680;</span> Incident Reporting
+        </button>
+        <button type="button" class="gov-nav-item" data-gov-tab="facilities">
+          <span class="gov-nav-ico">&#127963;</span> Facility Booking
+        </button>
+        <button type="button" class="gov-nav-item" data-gov-tab="health">
+          <span class="gov-nav-ico">&#127973;</span> Health &amp; Ayuda
+        </button>
+        <button type="button" class="gov-nav-item" data-gov-tab="news">
+          <span class="gov-nav-ico">&#128240;</span> News &amp; Transparency
+        </button>
+      </nav>
+
+      <div class="gov-sidebar-note">
+        <strong>&#128274; Anti-Scam Notice</strong>
+        <p>All clearances and certificates are paid <strong>Over-the-Counter (Cash Only)</strong> at Window 1 upon pickup.</p>
+      </div>
+    </aside>
+
+    <main class="gov-main">
+      <!-- 1. HOME DASHBOARD -->
+      <section class="gov-panel is-active" data-gov-panel="home">
+        <div class="gov-page-head">
+          <div>
+            <h2>Magandang Araw, Juan Dela Cruz!</h2>
+            <p>Access official barangay services, track requests, and stay updated with Barangay San Isidro.</p>
+          </div>
+          <span class="gov-status-badge">Online Services Open</span>
+        </div>
+
+        <div class="gov-kpi-grid">
+          <div class="gov-kpi-card">
+            <span class="gov-kpi-label">Active Document Requests</span>
+            <strong class="gov-kpi-value" id="gov-kpi-docs">1</strong>
+          </div>
+          <div class="gov-kpi-card">
+            <span class="gov-kpi-label">Submitted Reports</span>
+            <strong class="gov-kpi-value" id="gov-kpi-incidents">1</strong>
+          </div>
+          <div class="gov-kpi-card">
+            <span class="gov-kpi-label">Facility Bookings</span>
+            <strong class="gov-kpi-value" id="gov-kpi-bookings">1</strong>
+          </div>
+        </div>
+
+        <h3 class="gov-section-title">Quick Services</h3>
+        <div class="gov-quick-grid">
+          <button type="button" class="gov-quick-card" data-gov-nav="documents">
+            <span class="gov-quick-ico">&#128196;</span>
+            <strong>Document Requests</strong>
+            <span>5-step tracker &bull; OTC</span>
+          </button>
+          <button type="button" class="gov-quick-card" data-gov-nav="incidents">
+            <span class="gov-quick-ico">&#128680;</span>
+            <strong>Incident Reporting</strong>
+            <span>Hazards &amp; Tanod</span>
+          </button>
+          <button type="button" class="gov-quick-card" data-gov-nav="facilities">
+            <span class="gov-quick-ico">&#127963;</span>
+            <strong>Facility Booking</strong>
+            <span>Court &amp; hall</span>
+          </button>
+          <button type="button" class="gov-quick-card" data-gov-nav="health">
+            <span class="gov-quick-ico">&#127973;</span>
+            <strong>Health &amp; Ayuda</strong>
+            <span>Clinics &amp; grants</span>
+          </button>
+          <button type="button" class="gov-quick-card" data-gov-nav="news">
+            <span class="gov-quick-ico">&#128240;</span>
+            <strong>News &amp; Budget</strong>
+            <span>Q4 transparency</span>
+          </button>
+        </div>
+
+        <!-- ALL NEWS UPDATES -->
+        <div class="gov-section-head">
+          <h3 class="gov-section-title">All News Updates</h3>
+          <div class="gov-filter-bar" id="gov-news-filters">
+            <button type="button" class="gov-filter-btn is-active" data-news-filter="ALL">All</button>
+            <button type="button" class="gov-filter-btn" data-news-filter="TRANSPARENCY">Transparency</button>
+            <button type="button" class="gov-filter-btn" data-news-filter="ADVISORY">Advisory</button>
+            <button type="button" class="gov-filter-btn" data-news-filter="ORDINANCE">Ordinance</button>
+          </div>
+        </div>
+        <div id="gov-home-news-list" class="gov-feed-grid"></div>
+
+        <!-- UPCOMING EVENTS -->
+        <div class="gov-section-head">
+          <h3 class="gov-section-title">Upcoming Events</h3>
+          <button type="button" class="gov-link-btn" data-gov-nav="health">View Health &amp; Ayuda &rarr;</button>
+        </div>
+        <div id="gov-home-events-list" class="gov-events-list"></div>
+
+        <div class="gov-alert-box">
+          <strong>Official Payment Reminder:</strong> Barangay San Isidro does <strong>NOT</strong> collect GCash, Maya, or online transfers. Pay strictly over-the-counter at Window 1 with an official receipt (OR).
+        </div>
+
+        <div class="gov-hotline-bar">
+          <div><strong>Barangay Hall:</strong> (02) 8568-6389</div>
+          <div><strong>Tanod Patrol:</strong> 0917-000-0123</div>
+          <div><strong>Health Center:</strong> (02) 8568-6391</div>
+          <div><strong>National Emergency:</strong> 911</div>
+        </div>
+      </section>
+
+      <!-- 2. DOCUMENT REQUESTS -->
+      <section class="gov-panel" data-gov-panel="documents">
+        <div class="gov-page-head">
+          <div>
+            <h2>Document Requests &amp; 5-Step Tracker</h2>
+            <p>Submit requests online and pick up signed documents at Window 1 (OTC Cash Only).</p>
+          </div>
+        </div>
+
+        <div class="gov-two-col">
+          <div class="gov-card">
+            <h3>New Document Request</h3>
+            <form id="gov-doc-form" class="gov-form">
+              <label>
+                Document Type
+                <select id="gov-doc-type">
+                  <option value="Barangay Clearance">Barangay Clearance &mdash; &#8369;50 (OTC)</option>
+                  <option value="Certificate of Indigency">Certificate of Indigency &mdash; Free (&#8369;0)</option>
+                  <option value="Certificate of Residency">Certificate of Residency &mdash; &#8369;30 (OTC)</option>
+                  <option value="Barangay Business Clearance">Barangay Business Clearance &mdash; &#8369;150 (OTC)</option>
+                  <option value="Certificate of Good Moral">Certificate of Good Moral &mdash; &#8369;50 (OTC)</option>
+                  <option value="Solo Parent Certification">Solo Parent Certification &mdash; Free (&#8369;0)</option>
+                </select>
+              </label>
+              <label>
+                Purpose
+                <input id="gov-doc-purpose" type="text" placeholder="e.g., Local Employment, Scholarship, Permit" required />
+              </label>
+              <label>
+                Preferred Pickup Date
+                <input id="gov-doc-date" type="date" required />
+              </label>
+              <div class="gov-alert-box gov-alert-sm">
+                <strong>OTC Only:</strong> Bring 1 valid government ID to Window 1 upon pickup.
+              </div>
+              <button type="submit" class="gov-btn-primary gov-btn-block">Submit Request</button>
+            </form>
+          </div>
+
+          <div class="gov-card">
+            <div class="gov-card-head">
+              <h3>My Requests</h3>
+              <span class="gov-pill-blue">Live 5-Step Progress</span>
+            </div>
+            <div id="gov-doc-list" class="gov-stack"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. INCIDENT REPORTING -->
+      <section class="gov-panel" data-gov-panel="incidents">
+        <div class="gov-page-head">
+          <div>
+            <h2>Incident &amp; Concern Reporting</h2>
+            <p>Report non-emergency neighborhood concerns for Tanod or Engineering dispatch.</p>
+          </div>
+        </div>
+
+        <div class="gov-two-col">
+          <div class="gov-card">
+            <h3>Submit a Report</h3>
+            <form id="gov-inc-form" class="gov-form">
+              <label>
+                Category
+                <select id="gov-inc-category">
+                  <option value="Broken Streetlight">Broken Streetlight</option>
+                  <option value="Clogged Drainage">Clogged Drainage</option>
+                  <option value="Noise Complaint">Noise Complaint</option>
+                  <option value="Uncollected Garbage">Uncollected Garbage</option>
+                  <option value="Road Hazard">Road Hazard / Pothole</option>
+                  <option value="Stray Animal Concern">Stray Animal Concern</option>
+                </select>
+              </label>
+              <label>
+                Priority
+                <select id="gov-inc-priority">
+                  <option value="Normal">Normal</option>
+                  <option value="High">High / Urgent</option>
+                </select>
+              </label>
+              <label>
+                Location / Landmark
+                <input id="gov-inc-location" type="text" placeholder="e.g., Purok 2, near Covered Court" required />
+              </label>
+              <label>
+                Description
+                <textarea id="gov-inc-note" rows="3" placeholder="Provide clear details to help responders..." required></textarea>
+              </label>
+              <button type="submit" class="gov-btn-primary gov-btn-block">Submit Incident Report</button>
+            </form>
+          </div>
+
+          <div class="gov-card">
+            <h3>My Submitted Reports</h3>
+            <div id="gov-inc-list" class="gov-stack"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. FACILITY BOOKING -->
+      <section class="gov-panel" data-gov-panel="facilities">
+        <div class="gov-page-head">
+          <div>
+            <h2>Facility Booking</h2>
+            <p>Reserve Barangay public spaces for community events, sports, or meetings.</p>
+          </div>
+        </div>
+
+        <div class="gov-two-col">
+          <div class="gov-card">
+            <h3>Reserve a Facility</h3>
+            <form id="gov-book-form" class="gov-form">
+              <label>
+                Facility
+                <select id="gov-book-facility">
+                  <option value="Barangay Covered Court">Barangay Covered Court</option>
+                  <option value="Multi-Purpose Hall">Multi-Purpose Hall</option>
+                  <option value="SK Function Room">SK Function Room</option>
+                </select>
+              </label>
+              <label>
+                Date
+                <input id="gov-book-date" type="date" required />
+              </label>
+              <label>
+                Time Slot
+                <select id="gov-book-slot">
+                  <option value="8:00 AM – 12:00 PM">8:00 AM &ndash; 12:00 PM</option>
+                  <option value="1:00 PM – 5:00 PM">1:00 PM &ndash; 5:00 PM</option>
+                  <option value="6:00 PM – 9:00 PM">6:00 PM &ndash; 9:00 PM</option>
+                </select>
+              </label>
+              <label>
+                Event / Purpose
+                <input id="gov-book-purpose" type="text" placeholder="e.g., Youth Basketball Practice, Purok Meeting" required />
+              </label>
+              <button type="submit" class="gov-btn-primary gov-btn-block">Request Reservation</button>
+            </form>
+          </div>
+
+          <div class="gov-card">
+            <h3>My Reservations</h3>
+            <div id="gov-book-list" class="gov-stack"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. HEALTH & AYUDA -->
+      <section class="gov-panel" data-gov-panel="health">
+        <div class="gov-page-head">
+          <div>
+            <h2>Health Center &amp; Ayuda Schedules</h2>
+            <p>Upcoming medical missions, vaccinations, and social welfare distributions.</p>
+          </div>
+        </div>
+        <div id="gov-health-list" class="gov-card-grid"></div>
+      </section>
+
+      <!-- 6. NEWS & TRANSPARENCY -->
+      <section class="gov-panel" data-gov-panel="news">
+        <div class="gov-page-head">
+          <div>
+            <h2>Community News &amp; Transparency Board</h2>
+            <p>Official announcements, ordinances, and quarterly barangay budget summaries.</p>
+          </div>
+        </div>
+        <div id="gov-news-list" class="gov-card-grid"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- FLOATING 24/7 TAGLISH AI CHATBOT (Lower Right) -->
+  <div class="gov-fab-wrap" id="gov-ai-widget">
+    <div class="gov-chat-window" id="gov-ai-window" aria-hidden="true">
+      <div class="gov-chat-header">
+        <div>
+          <strong>KaBarangay AI Desk</strong>
+          <span>24/7 Taglish Assistant &bull; Online</span>
+        </div>
+        <button type="button" class="gov-chat-close" id="gov-ai-close" aria-label="Close chat">&times;</button>
+      </div>
+
+      <div class="gov-ai-chips gov-ai-chips--compact">
+        <button type="button" class="gov-chip" data-ai-prompt="Magkano ang barangay clearance?">Clearance fee?</button>
+        <button type="button" class="gov-chip" data-ai-prompt="Requirements for certificate of indigency?">Indigency?</button>
+        <button type="button" class="gov-chip" data-ai-prompt="Pwede ba GCash o online payment?">GCash?</button>
+        <button type="button" class="gov-chip" data-ai-prompt="Anong oras bukas ang barangay hall?">Office hours?</button>
+      </div>
+
+      <div id="gov-ai-messages" class="gov-ai-chat"></div>
+
+      <form id="gov-ai-form" class="gov-ai-form">
+        <input id="gov-ai-input" type="text" placeholder="Magtanong sa Taglish..." autocomplete="off" />
+        <button type="submit" class="gov-btn-primary">Send</button>
+      </form>
+    </div>
+
+    <button type="button" class="gov-fab-btn" id="gov-ai-toggle" aria-label="Open 24/7 AI Assistant">
+      <span class="gov-fab-icon">&#129302;</span>
+      <span class="gov-fab-label">Ask AI 24/7</span>
+    </button>
+  </div>
+</div>

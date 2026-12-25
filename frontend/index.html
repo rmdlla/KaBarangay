@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KaBarangay — The All-in-One Digital Platform for Every Philippine Barangay</title>
+  <link rel="stylesheet" href="shared/style.css" />
+  <link rel="stylesheet" href="guest/guest.css" />
+  <link rel="stylesheet" href="demo/demo.css" />
+  <link rel="stylesheet" href="auth/auth.css" />
+</head>
+<body>
+  <!-- Upper-Left Logo Only (Max Size, Zero Border/Box, Synced Fade on Scroll) -->
+  <a href="#hero" class="upper-left-brand" id="upper-left-brand" aria-label="KaBarangay Home">
+    <img
+      src="shared/assets/KaBarangay Logo.png"
+      alt="KaBarangay Logo"
+      class="upper-left-logo"
+      id="upper-left-img"
+      onerror="this.style.display='none'; document.getElementById('upper-left-fallback').style.display='block';"
+    />
+    <svg
+      id="upper-left-fallback"
+      class="logo-svg-fallback"
+      viewBox="0 0 64 64"
+      fill="none"
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id="kbShield" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#10b981" />
+          <stop offset="100%" stop-color="#059669" />
+        </linearGradient>
+      </defs>
+      <path d="M32 5L53 13.5V30.5C53 44.2 44.1 54.4 32 59C19.9 54.4 11 44.2 11 30.5V13.5L32 5Z" fill="#0b2438" stroke="url(#kbShield)" stroke-width="3" />
+      <circle cx="32" cy="30" r="8" stroke="#f5b935" stroke-width="2.6" />
+      <path d="M22 45C24.5 40.5 28 38.5 32 38.5C36 38.5 39.5 40.5 42 45" stroke="#10b981" stroke-width="2.8" stroke-linecap="round" />
+    </svg>
+  </a>
+
+  <!-- Centered Compact Frosted Dynamic Island (Synchronized Stretch on Scroll) -->
+  <header class="topbar" id="topbar">
+    <div class="topbar-island" id="topbar-island">
+      <div class="island-brand" id="island-brand" aria-hidden="true">
+        <img
+          src="shared/assets/KaBarangay Logo.png"
+          alt=""
+          class="island-logo"
+          onerror="this.style.display='none'"
+        />
+        <span class="island-name">KaBarangay</span>
+      </div>
+
+      <nav class="nav-links" id="nav-links">
+        <a href="#about">About Platform</a>
+        <a href="#features">Features</a>
+        <a href="#services">Services</a>
+        <a href="#why-us">Why Choose Us</a>
+        <a href="#contact">Contact Us</a>
+      </nav>
+
+      <div class="nav-actions">
+        <div class="lang-toggle" title="Language Preview">
+          <!-- <span class="lang-active" onclick="toggleLang(this, 'EN')">EN</span> -->
+          <!-- <span class="lang-sep">|</span>
+          <span onclick="toggleLang(this, 'TL')">TL</span>
+        </div> -->
+        <button class="btn-nav-link" onclick="navigateTo('auth', 'login')">Log In</button>
+        <button class="btn btn-gold" onclick="navigateTo('auth', 'signup')">Sign Up</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Active Screen Renders Here -->
+  <main id="app-view"></main>
+
+  <!-- Shared Footer (Matched to Reference Layout) -->
+  <footer class="site-footer" id="footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <div class="footer-logo-row">
+          <img
+            src="shared/assets/KaBarangay Logo.png"
+            alt="KaBarangay Logo"
+            class="platform-logo"
+            onerror="this.style.display='none'"
+          />
+          <span class="platform-name">KaBarangay</span>
+        </div>
+        <p>
+          The modern way to deliver fast, safe, and transparent services to every
+          barangay in the Philippines.
+        </p>
+      </div>
+
+      <div class="footer-col">
+        <h4>Quick Navigation</h4>
+        <div class="footer-links-grid">
+          <a href="#hero">Home</a>
+          <a href="#services">Services Directory</a>
+          <a href="#about">About System</a>
+          <a href="#why-us">Why Choose Us</a>
+          <a href="#features">Features</a>
+          <a href="#contact">Security Compliance</a>
+        </div>
+      </div>
+
+      <div class="footer-col">
+        <h4>Follow Us</h4>
+        <div class="social-row">
+          <a href="#contact" aria-label="Facebook">f</a>
+          <a href="#contact" aria-label="X">𝕏</a>
+          <a href="#contact" aria-label="YouTube">▶</a>
+          <a href="#contact" aria-label="LinkedIn">in</a>
+        </div>
+        <span class="footer-note">Official Updates</span>
+      </div>
+
+      <div class="footer-col">
+        <h4>Join Our Community</h4>
+        <p class="footer-cta-text">
+          Sign up to start your multi-tenant 24/7 pilot or explore the demo.
+        </p>
+        <div class="footer-badges">
+          <button type="button" class="btn btn-white-sm" onclick="navigateTo('auth', 'signup')">
+            Get Started
+          </button>
+          <span class="footer-pill-tag">&#9889; PWA Ready</span>
+          <span class="footer-pill-tag">&#128737; RA 10173</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>&copy; 2026 KaBarangay &ndash; Barangay Management System. All rights reserved.</span>
+      <span>Data Privacy Act (RA 10173) Compliant &bull; Over-the-Counter (OTC) Cash Secured.</span>
+    </div>
+  </footer>
+
+  <script src="shared/app.js"></script>
+  <script src="guest/guest.js"></script>
+  <script src="demo/demo.js"></script>
+  <script src="auth/auth.js"></script>
+  <script>
+    (function () {
+      const topbar = document.getElementById("topbar");
+      const island = document.getElementById("topbar-island");
+      const upperLeft = document.getElementById("upper-left-brand");
+      const islandBrand = document.getElementById("island-brand");
+      const appView = document.getElementById("app-view");
+      if (!topbar || !island) return;
+
+      const prefersReduced =
+        window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      let rafId = null;
+      const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
+      const smoothstep = (t) => t * t * (3 - 2 * t);
+
+      const CONTENT_SELECTOR =
+        ".section-head, .flow-card, .feature-card, .why-card, .service-4-card, .bottom-callout, .cta-perk, .cta-buttons, .contact-card";
+
+      function tagContentItems() {
+        if (!appView) return [];
+        const items = Array.from(appView.querySelectorAll(CONTENT_SELECTOR));
+        items.forEach((el, idx) => {
+          el.classList.add("kb-item-stage");
+          el.dataset.stagger = String(idx % 4);
+        });
+        return items;
+      }
+
+      function getSections() {
+        const list = [];
+        if (appView) {
+          list.push(
+            ...Array.from(
+              appView.querySelectorAll(
+                "section.kb-section, section.kb-light-section, section.kb-contact-glass"
+              )
+            )
+          );
+        }
+        const footer = document.getElementById("footer");
+        if (footer) list.push(footer);
+        return list;
+      }
+
+      function computeEdgeStage(rect, vh, opts) {
+        const topZone = vh * (opts.topZone || 0.24);
+        const bottomZone = vh * (opts.bottomZone || 0.22);
+
+        let scale = 1;
+        let opacity = 1;
+        let yShift = 0;
+
+        if (rect.top > vh - bottomZone) {
+          const t = smoothstep(clamp((rect.top - (vh - bottomZone)) / bottomZone, 0, 1));
+          scale = 1 - t * opts.inScale;
+          opacity = clamp(1 - t * opts.inFade, opts.minOpacity, 1);
+          yShift = t * opts.inY;
+        } else if (rect.bottom < topZone) {
+          const t = smoothstep(clamp((topZone - rect.bottom) / topZone, 0, 1));
+          scale = 1 + t * opts.outScale;
+          opacity = clamp(1 - t * opts.outFade, opts.minOpacity, 1);
+          yShift = -t * opts.outY;
+        }
+
+        return { scale, opacity, yShift };
+      }
+
+      function applyFrame() {
+        rafId = null;
+        const y = window.scrollY;
+        const vh = window.innerHeight || 900;
+        const p = clamp(y / 420, 0, 1);
+
+        topbar.classList.toggle("is-scrolled", p > 0.3);
+        topbar.style.top = `${(16 - p * 6).toFixed(1)}px`;
+        island.style.setProperty("--p", p.toFixed(3));
+
+        const brandP = clamp((p - 0.18) / 0.55, 0, 1);
+        if (islandBrand) {
+          islandBrand.style.maxWidth = `${(brandP * 190).toFixed(1)}px`;
+          islandBrand.style.opacity = brandP.toFixed(2);
+          islandBrand.style.transform = `translate3d(${(-12 + brandP * 12).toFixed(1)}px, 0, 0)`;
+          islandBrand.setAttribute("aria-hidden", String(brandP < 0.2));
+        }
+
+        if (upperLeft) {
+          const leftOpacity = clamp(1 - p * 2.4, 0, 1);
+          upperLeft.style.opacity = leftOpacity.toFixed(2);
+          upperLeft.style.transform = `translate3d(0, ${(-p * 24).toFixed(1)}px, 0)`;
+          upperLeft.style.pointerEvents = leftOpacity <= 0.05 ? "none" : "auto";
+        }
+
+        if (prefersReduced) return;
+
+        const heroGrid = document.querySelector(".kb-hero .hero-grid");
+        if (heroGrid) {
+          const heroEl = document.querySelector(".kb-hero");
+          const heroH = Math.max(heroEl ? heroEl.offsetHeight : vh, 420);
+          const hp = clamp((y - heroH * 0.28) / (heroH * 0.65), 0, 1);
+          const ht = smoothstep(hp);
+
+          const hScale = 1 + ht * 0.16;
+          const hY = -ht * 56;
+          const hOpacity = clamp(1 - ht * 1.15, 0, 1);
+
+          heroGrid.style.transform = `translate3d(0, ${hY.toFixed(1)}px, 0) scale(${hScale.toFixed(4)})`;
+          heroGrid.style.opacity = hOpacity.toFixed(3);
+        }
+
+        getSections().forEach((el) => {
+          const s = computeEdgeStage(el.getBoundingClientRect(), vh, {
+            topZone: 0.26,
+            bottomZone: 0.2,
+            inScale: 0.09,
+            outScale: 0.08,
+            inFade: 0.92,
+            outFade: 0.88,
+            inY: 24,
+            outY: 22,
+            minOpacity: 0.12,
+          });
+          el.style.setProperty("--fz-scale", s.scale.toFixed(4));
+          el.style.setProperty("--fz-opacity", s.opacity.toFixed(3));
+          el.style.setProperty("--fz-y", `${s.yShift.toFixed(1)}px`);
+        });
+
+        document.querySelectorAll(".kb-item-stage").forEach((el) => {
+          const stagger = Number(el.dataset.stagger || 0) * 0.025;
+          const rect = el.getBoundingClientRect();
+          const shiftedRect = {
+            top: rect.top + stagger * vh,
+            bottom: rect.bottom + stagger * vh * 0.5,
+            height: rect.height,
+          };
+          const s = computeEdgeStage(shiftedRect, vh, {
+            topZone: 0.18,
+            bottomZone: 0.16,
+            inScale: 0.08,
+            outScale: 0.06,
+            inFade: 0.9,
+            outFade: 0.8,
+            inY: 16,
+            outY: 12,
+            minOpacity: 0.16,
+          });
+          el.style.setProperty("--item-scale", s.scale.toFixed(4));
+          el.style.setProperty("--item-opacity", s.opacity.toFixed(3));
+          el.style.setProperty("--item-y", `${s.yShift.toFixed(1)}px`);
+        });
+      }
+
+      function requestSync() {
+        if (!rafId) {
+          rafId = requestAnimationFrame(applyFrame);
+        }
+      }
+
+      window.initPageTransitions = function () {
+        if (appView) {
+          appView.querySelectorAll(".kb-reveal, .kb-reveal-stagger, .kb-fade-stage").forEach((node) => {
+            node.classList.remove("kb-reveal", "kb-reveal-stagger", "kb-fade-stage", "is-visible", "is-faded-in");
+          });
+        }
+        tagContentItems();
+        requestSync();
+      };
+
+      window.addEventListener("scroll", requestSync, { passive: true });
+      window.addEventListener("resize", requestSync, { passive: true });
+      window.addEventListener("hashchange", requestSync);
+
+      window.initPageTransitions();
+      applyFrame();
+    })();
+  </script>
+</body>
+</html>
