@@ -1061,6 +1061,7 @@
     initSignup();
 
     const form = $("auth-signin-form");
+    const backHomeBtn = $("auth-back-home-btn");
     const emailInput = $("auth-email");
     const passwordInput = $("auth-password");
     const togglePwBtn = $("auth-toggle-pw");
@@ -1074,6 +1075,15 @@
 
     if (form && form.dataset.ready !== "1") {
       form.dataset.ready = "1";
+
+      backHomeBtn?.addEventListener("click", () => {
+        teardownAuthView();
+        if (typeof window.navigateTo === "function") {
+          window.navigateTo("guest");
+        } else {
+          goToLandingFallback();
+        }
+      });
 
       togglePwBtn?.addEventListener("click", () => {
         const show = passwordInput.type !== "text";

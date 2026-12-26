@@ -4,7 +4,7 @@
   <div class="auth-bg-overlay" aria-hidden="true"></div>
 
   <!-- Centered Split Card: Artwork Left, Sign In Form Right -->
-  <main class="auth-split-card" role="main" aria-labelledby="auth-title">
+  <main class="auth-split-card auth-anim-enter-up" role="main" aria-labelledby="auth-title">
     <section class="auth-visual-pane" aria-label="KaBarangay Artwork">
       <img
         src="shared/assets/SignIn.png"
@@ -14,6 +14,17 @@
     </section>
 
     <section class="auth-form-pane">
+      <div class="auth-top-bar">
+        <button
+          type="button"
+          class="auth-back-home"
+          id="auth-back-home-btn"
+          aria-label="Back to Home"
+        >
+          &larr; Back to Home
+        </button>
+      </div>
+
       <div class="auth-brand">
         <img
           src="shared/assets/KaBarangay Logo.png"
@@ -118,16 +129,16 @@
       <img src="shared/assets/SignUp.png" alt="KaBarangay community" />
     </div>
     <div class="signup-panel">
-      <button type="button" id="signup-return" class="signup-back" aria-label="Back to login">← Back to Login</button>
+      <button type="button" id="signup-return" class="signup-back" aria-label="Back to login">&larr; Back to Login</button>
       <div class="signup-brand">
         <img src="shared/assets/KaBarangay Logo.png" alt="KaBarangay logo" />
       </div>
       <h2 id="signup-heading">Create Account</h2>
       <p class="signup-caption" id="signup-caption">2-step resident sign up. ID verification and profile details later.</p>
       <div class="signup-steps" aria-label="Registration progress">
-        <span id="signup-step1-indicator" class="active">① Account</span>
+        <span id="signup-step1-indicator" class="active">&#9312; Account</span>
         <span class="signup-line"></span>
-        <span id="signup-step2-indicator">② Address</span>
+        <span id="signup-step2-indicator">&#9313; Address</span>
       </div>
       <form id="signup-form" novalidate>
         <div id="signup-step1" class="signup-fields">
@@ -203,10 +214,10 @@
                 type="text"
                 readonly
                 autocomplete="off"
-                placeholder="Click to select Region → Province → City → Barangay"
+                placeholder="Click to select Region &rarr; Province &rarr; City &rarr; Barangay"
                 aria-controls="su-addr-popover"
               />
-              <button id="su-barangay-clear" type="button" aria-label="Clear selected address">×</button>
+              <button id="su-barangay-clear" type="button" aria-label="Clear selected address">&times;</button>
             </div>
             <input type="hidden" id="su-barangay-id" name="barangayId" />
 
@@ -246,7 +257,7 @@
         <p id="su-success" class="signup-success" role="status" hidden></p>
         <button type="button" id="signup-next" class="signup-primary">Next</button>
         <div id="signup-final-actions" class="signup-actions" hidden>
-          <button type="button" id="su-back-btn">← Back</button>
+          <button type="button" id="su-back-btn">&larr; Back</button>
           <button type="submit" id="signup-submit-btn" class="signup-primary">Create Account</button>
         </div>
       </form>
@@ -262,7 +273,7 @@
     <h3 id="legal-title">Legal Notice</h3>
     <div id="legal-body" class="legal-body"></div>
     <div class="legal-actions">
-      <a id="legal-external-link" href="https://privacy.gov.ph/data-privacy-act/" target="_blank" rel="noopener noreferrer" class="legal-ext-link">Open Official Reference ↗</a>
+      <a id="legal-external-link" href="https://privacy.gov.ph/data-privacy-act/" target="_blank" rel="noopener noreferrer" class="legal-ext-link">Open Official Reference &#8599;</a>
       <button type="button" id="legal-close-btn" class="signup-primary legal-close-btn">Close</button>
     </div>
   </section>

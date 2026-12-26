@@ -11,6 +11,79 @@
   <link rel="stylesheet" href="admin/admin.css" />
 </head>
 <body>
+  <div class="kb-intro" id="kb-intro" role="status" aria-live="polite" aria-label="Loading KaBarangay">
+    <div class="kb-intro-backdrop"></div>
+    <div class="kb-intro-grid"></div>
+    <div class="kb-intro-radar-bg" aria-hidden="true"></div>
+
+    <div class="kb-intro-stage">
+      <div class="kb-intro-emblem" aria-hidden="true">
+        <div class="kb-intro-aura"></div>
+        <div class="kb-intro-wave kb-intro-wave-a"></div>
+        <div class="kb-intro-wave kb-intro-wave-b"></div>
+
+        <svg class="kb-intro-ring-svg" viewBox="0 0 420 420" fill="none">
+          <defs>
+            <linearGradient id="kbRingSweep" x1="20" y1="20" x2="400" y2="400" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#f5b935" />
+              <stop offset="52%" stop-color="#10b981" />
+              <stop offset="100%" stop-color="#38bdf8" />
+            </linearGradient>
+            <filter id="kbRingBloom" x="-25%" y="-25%" width="150%" height="150%">
+              <feGaussianBlur stdDeviation="6" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+
+          <circle
+            class="kb-ring-outer"
+            cx="210"
+            cy="210"
+            r="186"
+            stroke="url(#kbRingSweep)"
+            stroke-width="3.5"
+            filter="url(#kbRingBloom)"
+          />
+          <circle
+            class="kb-ring-ticks"
+            cx="210"
+            cy="210"
+            r="168"
+            stroke="rgba(226, 244, 255, 0.52)"
+            stroke-width="11"
+            stroke-dasharray="2 12.2"
+          />
+          <circle
+            class="kb-ring-inner"
+            cx="210"
+            cy="210"
+            r="152"
+            stroke="rgba(56, 189, 248, 0.25)"
+            stroke-width="1.5"
+            stroke-dasharray="8 12"
+          />
+        </svg>
+
+        <img
+          src="shared/assets/KaBarangay Logo.png"
+          alt="KaBarangay"
+          class="kb-intro-logo-img"
+        />
+      </div>
+
+      <div class="kb-intro-wordmark">
+        <span class="kb-intro-gold">Ka</span><span>Barangay</span>
+      </div>
+      <p class="kb-intro-sub">Connecting every barangay, safely &amp; transparently</p>
+      <div class="kb-intro-bar" aria-hidden="true">
+        <span class="kb-intro-bar-fill"></span>
+      </div>
+    </div>
+  </div>
+
   <a href="#hero" class="upper-left-brand" id="upper-left-brand" aria-label="KaBarangay Home">
     <img
       src="shared/assets/KaBarangay Logo.png"
@@ -334,21 +407,21 @@
       applyFrame();
 
       window.kbSessionReady = (async function () {
-  const user = await window.kbAuth?.restoreSession?.();
-  window.kbCurrentUser = user || null;
-  if (user && typeof window.onAuthSessionRestored === "function") {
-    window.onAuthSessionRestored(user);
-  }
-  if (user && ADMIN_ROLES.has((user.role || "").toLowerCase())) {
-    if (!location.hash || location.hash === "#" || location.hash.startsWith("#auth/")) {
-      history.replaceState(null, "", "#admin/approvals");
-    }
-    window.initAdminApprovalPage?.("#app-view");
-    return user;
-  }
-  syncAdminRoute();
-  return user;
-})();
+        const user = await window.kbAuth?.restoreSession?.();
+        window.kbCurrentUser = user || null;
+        if (user && typeof window.onAuthSessionRestored === "function") {
+          window.onAuthSessionRestored(user);
+        }
+        if (user && ADMIN_ROLES.has((user.role || "").toLowerCase())) {
+          if (!location.hash || location.hash === "#" || location.hash.startsWith("#auth/")) {
+            history.replaceState(null, "", "#admin/approvals");
+          }
+          window.initAdminApprovalPage?.("#app-view");
+          return user;
+        }
+        syncAdminRoute();
+        return user;
+      })();
     })();
   </script>
 </body>

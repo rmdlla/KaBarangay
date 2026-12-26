@@ -1,16 +1,64 @@
 const appView = document.getElementById("app-view");
+let kbViewTransitionToken = 0;
+
+function kbWait(ms) {
+  return new Promise((resolve) => window.setTimeout(resolve, ms));
+}
+
+function kbPrefersReducedMotion() {
+  return Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+}
 
 /**
- * Loads a feature's HTML fragment into #app-view (with cache-busting)
+ * Reusable soft-glass fade + zoom helper for Auth cards (Log In / Create Account / Back).
+ */
+window.kbTransitionAuthCard = async function kbTransitionAuthCard(swapFn) {
+  const target =
+    appView?.querySelector(".auth-card, .auth-shell, .auth-container, #auth-card") || appView;
+  if (!target || kbPrefersReducedMotion()) {
+    if (typeof swapFn === "function") await swapFn();
+    return;
+  }
+
+  target.classList.remove("kb-auth-fade-in");
+  target.classList.add("kb-auth-fade-out");
+  await kbWait(300);
+
+  if (typeof swapFn === "function") {
+    await swapFn();
+  }
+
+  const nextTarget =
+    appView?.querySelector(".auth-card, .auth-shell, .auth-container, #auth-card") || appView;
+  nextTarget.classList.remove("kb-auth-fade-out");
+  void nextTarget.offsetWidth;
+  nextTarget.classList.add("kb-auth-fade-in");
+};
+
+/**
+ * Loads a feature's HTML fragment into #app-view with soft-glass fade + zoom + drift
  */
 async function loadView(folder, fileName, onLoaded) {
+  const token = ++kbViewTransitionToken;
   try {
-    const res = await fetch(`${folder}/${fileName}.html?v=${Date.now()}`, {
+    const hasContent = Boolean(appView.innerHTML.trim());
+    const fetchPromise = fetch(`${folder}/${fileName}.html?v=${Date.now()}`, {
       cache: "no-store",
     });
+
+    if (hasContent && !kbPrefersReducedMotion()) {
+      appView.classList.remove("is-fading-in");
+      appView.classList.add("is-fading-out");
+      await kbWait(360);
+    }
+
+    const res = await fetchPromise;
     if (!res.ok) throw new Error(`Failed to load ${folder}/${fileName}.html`);
     const html = await res.text();
+    if (token !== kbViewTransitionToken) return;
+
     appView.innerHTML = html;
+    window.scrollTo({ top: 0, behavior: "instant" });
 
     if (typeof onLoaded === "function") {
       onLoaded();
@@ -19,8 +67,20 @@ async function loadView(folder, fileName, onLoaded) {
     if (typeof window.initPageTransitions === "function") {
       window.initPageTransitions();
     }
+
+    appView.classList.remove("is-fading-out");
+    if (!kbPrefersReducedMotion()) {
+      void appView.offsetWidth;
+      appView.classList.add("is-fading-in");
+      window.setTimeout(() => {
+        if (token === kbViewTransitionToken) {
+          appView.classList.remove("is-fading-in");
+        }
+      }, 620);
+    }
   } catch (err) {
     console.error(err);
+    appView.classList.remove("is-fading-out", "is-fading-in");
     appView.innerHTML = `
       <div style="max-width:600px; margin:80px auto; padding:32px; background:#11263d; border-radius:14px; text-align:center;">
         <h2>Unable to load screen</h2>
@@ -62,12 +122,13 @@ function navigateTo(section, subView = "") {
   }
 
   if (section === "auth") {
+    const mode = subView === "signup" ? "signup" : "login";
     document.body.classList.remove("demo-active-mode");
     document.body.classList.add("auth-active-mode");
-    window.location.hash = subView ? `auth/${subView}` : "auth";
+    window.location.hash = `auth/${mode}`;
     loadView("auth", "auth", () => {
       if (typeof window.initAuthPage === "function") {
-        window.initAuthPage(subView);
+        window.initAuthPage(mode);
       }
     });
     return;
@@ -107,3 +168,22 @@ function copyKbEmails(btn) {
     setTimeout(() => (btn.textContent = prev), 1800);
   });
 }
+
+(function initLandingIntro() {
+  document.addEventListener("DOMContentLoaded", () => {
+    const intro = document.getElementById("kb-intro");
+    if (!intro) return;
+
+    const prefersReduced =
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const duration = prefersReduced ? 450 : 3800;
+
+    window.setTimeout(() => {
+      intro.classList.add("is-leaving");
+      window.setTimeout(() => {
+        intro.classList.add("is-hidden");
+      }, 720);
+    }, duration);
+  });
+})();
