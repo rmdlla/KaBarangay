@@ -2,6 +2,7 @@
   const API_BASE = "http://127.0.0.1:8000/api";
   const TOKEN_KEY = "kb_access_token";
   const USER_KEY = "kb_user";
+  const REMEMBER_KEY = "kb_remember_device";
 
   const PSGC_BASE = "https://psgc.cloud/api";
 
@@ -210,9 +211,33 @@
     return data;
   }
 
+  function getStorage(persistent) {
+    return persistent ? localStorage : sessionStorage;
+  }
+
+  function getActiveSessionStorage() {
+    try {
+      if (localStorage.getItem(TOKEN_KEY)) return localStorage;
+      if (sessionStorage.getItem(TOKEN_KEY)) return sessionStorage;
+    } catch (_) {}
+    return null;
+  }
+
+  function hasRememberedDevice() {
+    try {
+      return localStorage.getItem(REMEMBER_KEY) === "1";
+    } catch (_) {
+      return false;
+    }
+  }
+
   function getAccessToken() {
     try {
-      return localStorage.getItem(TOKEN_KEY) || "";
+      return (
+        localStorage.getItem(TOKEN_KEY) ||
+        sessionStorage.getItem(TOKEN_KEY) ||
+        ""
+      );
     } catch (_) {
       return "";
     }
@@ -220,20 +245,34 @@
 
   function getCachedUser() {
     try {
-      const raw = localStorage.getItem(USER_KEY);
+      const raw =
+        localStorage.getItem(USER_KEY) ||
+        sessionStorage.getItem(USER_KEY);
       return raw ? JSON.parse(raw) : null;
     } catch (_) {
       return null;
     }
   }
 
-  function saveSession(loginData) {
+  function saveSession(loginData, rememberDevice = false) {
+    const persistent = Boolean(rememberDevice);
+    const target = getStorage(persistent);
+    const other = getStorage(!persistent);
     try {
+      other.removeItem(TOKEN_KEY);
+      other.removeItem(USER_KEY);
+
+      if (persistent) {
+        localStorage.setItem(REMEMBER_KEY, "1");
+      } else {
+        localStorage.removeItem(REMEMBER_KEY);
+      }
+
       if (loginData?.access_token) {
-        localStorage.setItem(TOKEN_KEY, loginData.access_token);
+        target.setItem(TOKEN_KEY, loginData.access_token);
       }
       if (loginData?.user) {
-        localStorage.setItem(USER_KEY, JSON.stringify(loginData.user));
+        target.setItem(USER_KEY, JSON.stringify(loginData.user));
       }
     } catch (_) {}
   }
@@ -242,6 +281,9 @@
     try {
       localStorage.removeItem(TOKEN_KEY);
       localStorage.removeItem(USER_KEY);
+      localStorage.removeItem(REMEMBER_KEY);
+      sessionStorage.removeItem(TOKEN_KEY);
+      sessionStorage.removeItem(USER_KEY);
     } catch (_) {}
   }
 
@@ -249,6 +291,7 @@
     const token = getAccessToken();
     if (!token) return null;
 
+    const activeStore = getActiveSessionStorage();
     let res;
     try {
       res = await fetch(`${API_BASE}/auth/me`, {
@@ -265,7 +308,7 @@
 
     const user = await res.json();
     try {
-      localStorage.setItem(USER_KEY, JSON.stringify(user));
+      (activeStore || sessionStorage).setItem(USER_KEY, JSON.stringify(user));
     } catch (_) {}
     return user;
   }
@@ -274,6 +317,7 @@
     apiBase: API_BASE,
     getToken: getAccessToken,
     getUser: getCachedUser,
+    isRemembered: hasRememberedDevice,
     formatFullName: formatUserFullName,
     clearSession,
     restoreSession,
@@ -1064,6 +1108,7 @@
     const backHomeBtn = $("auth-back-home-btn");
     const emailInput = $("auth-email");
     const passwordInput = $("auth-password");
+    const rememberInput = $("auth-remember");
     const togglePwBtn = $("auth-toggle-pw");
     const forgotBtn = $("auth-forgot-btn");
     const googleBtn = $("auth-google-btn");
@@ -1072,6 +1117,10 @@
     const registerBtn = $("auth-register-btn");
     const errorBox = $("auth-error");
     const successBox = $("auth-success");
+
+    if (rememberInput) {
+      rememberInput.checked = hasRememberedDevice();
+    }
 
     if (form && form.dataset.ready !== "1") {
       form.dataset.ready = "1";
@@ -1097,6 +1146,7 @@
 
         const email = emailInput.value.trim().toLowerCase();
         const password = passwordInput.value;
+        const rememberDevice = Boolean(rememberInput?.checked);
 
         if (!email || !password) {
           return showMessage(errorBox, "Please enter both your email address and password.");
@@ -1114,7 +1164,7 @@
 
         try {
           const data = await postJson("/auth/login", { email, password });
-          saveSession(data);
+          saveSession(data, rememberDevice);
           const role = data?.user?.role || "resident";
           const displayName = formatUserFullName(data?.user) || data?.user?.email || email;
           showMessage(successBox, `Signed in as ${displayName} (${role}).`);

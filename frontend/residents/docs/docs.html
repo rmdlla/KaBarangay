@@ -1,0 +1,815 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KaBarangay — Documents &amp; Permits</title>
+  <link rel="stylesheet" href="./docs.css" />
+</head>
+<body>
+  <div class="docs-portal" id="docs-portal">
+    <header class="docs-header">
+      <div class="docs-header-inner">
+        <div class="docs-brand-cluster">
+          <div class="docs-logos">
+            <a href="#residents" id="docs-logo-home-link" class="docs-logo-link" title="KaBarangay Home" aria-label="KaBarangay Home">
+              <img
+                src="../../shared/assets/KaBarangay Logo.png"
+                alt="KaBarangay Logo"
+                class="docs-logo-img docs-logo-kb"
+                onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';"
+              />
+              <span class="docs-logo-fallback" aria-hidden="true">KB</span>
+            </a>
+
+            <div class="docs-logo-slot" title="Bagong Pilipinas">
+              <img
+                src="../../shared/assets/Bagong_Pilipinas_Logo.svg"
+                alt="Bagong Pilipinas Logo"
+                class="docs-logo-img docs-logo-bp"
+                onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';"
+              />
+              <span class="docs-logo-fallback" aria-hidden="true">BP</span>
+            </div>
+
+            <span class="docs-logo-divider" aria-hidden="true"></span>
+
+            <div class="docs-brgy-seal-wrap" title="Barangay Seal Placeholder">
+              <img
+                id="docs-barangay-logo"
+                alt="Barangay Seal"
+                class="docs-logo-img docs-logo-brgy"
+                hidden
+              />
+              <span id="docs-barangay-logo-fallback" class="docs-logo-fallback docs-logo-brgy-fallback" aria-hidden="true">
+                BRGY
+              </span>
+            </div>
+          </div>
+
+          <div class="docs-brand-copy">
+            <p class="docs-brand-name">KaBarangay</p>
+            <p class="docs-brand-tagline">Resident Portal · Documents &amp; Permits</p>
+          </div>
+        </div>
+
+        <div class="docs-header-right">
+          <div class="docs-user-chip">
+            <p class="docs-user-greet">
+              <span id="docs-greeting-time">Magandang araw</span>,
+              <strong id="docs-user-name">Juan Dela Cruz!</strong>
+              <span aria-hidden="true">👋</span>
+            </p>
+            <p class="docs-user-meta" id="docs-user-meta">(Purok 3 · Verified)</p>
+          </div>
+
+          <div class="docs-avatar" id="docs-user-avatar" aria-hidden="true">JD</div>
+        </div>
+      </div>
+    </header>
+
+    <nav class="docs-subnav" aria-label="Documents and permits navigation">
+      <div class="docs-subnav-inner">
+        <div class="docs-breadcrumb-row">
+          <div class="docs-breadcrumb">
+            <a href="#residents" id="docs-back-home-link" class="docs-back-link">Home</a>
+            <span class="docs-crumb-sep" aria-hidden="true">&rsaquo;</span>
+            <span class="docs-crumb-current">Document Requests</span>
+          </div>
+        </div>
+
+        <div class="docs-subnav-bar">
+          <div class="docs-tabs-row" role="tablist">
+            <button type="button" class="docs-tab-btn" role="tab" data-docs-tab="history">
+              <span aria-hidden="true">📋</span> Request History (5)
+            </button>
+            <button type="button" class="docs-tab-btn is-active" role="tab" data-docs-tab="catalog">
+              <span aria-hidden="true">⚡</span> Request New Document (Active)
+            </button>
+            <button type="button" class="docs-tab-btn" role="tab" data-docs-tab="permits">
+              <span aria-hidden="true">🏢</span> Business Permits
+            </button>
+            <button type="button" class="docs-tab-btn" role="tab" data-docs-tab="certificates">
+              <span aria-hidden="true">🏅</span> Certificates
+            </button>
+          </div>
+
+          <button type="button" class="docs-primary-btn" id="docs-open-modal-btn">
+            + Request New Document / Permit
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <main class="docs-main">
+      <div class="docs-otc-banner" role="alert">
+        <span aria-hidden="true">⚠️</span>
+        <p>
+          <strong>PAALALA:</strong> Over-the-Counter (OTC) Cash Only sa Window 1 ng Barangay Hall. Walang online payment upang iwas-scam.
+        </p>
+      </div>
+
+      <section class="docs-kpi-grid" aria-label="Request summary metrics">
+        <article class="docs-kpi-card">
+          <span class="docs-kpi-icon kpi-emerald" aria-hidden="true">📅</span>
+          <div>
+            <p class="docs-kpi-value" id="docs-kpi-ready">1 Ready for Pickup</p>
+            <p class="docs-kpi-sub">At Window 1 · Claim Pass Ready</p>
+          </div>
+        </article>
+
+        <article class="docs-kpi-card">
+          <span class="docs-kpi-icon kpi-gold" aria-hidden="true">⏱️</span>
+          <div>
+            <p class="docs-kpi-value" id="docs-kpi-process">1 In Process</p>
+            <p class="docs-kpi-sub">Reviewing requirements</p>
+          </div>
+        </article>
+
+        <article class="docs-kpi-card">
+          <span class="docs-kpi-icon kpi-navy" aria-hidden="true">✅</span>
+          <div>
+            <p class="docs-kpi-value" id="docs-kpi-released">4 Completed / Released</p>
+            <p class="docs-kpi-sub">Past requests</p>
+          </div>
+        </article>
+      </section>
+
+      <div class="docs-split">
+        <div class="docs-primary">
+          <section class="docs-active-card" aria-label="Active document request status">
+            <div class="docs-active-main">
+              <div class="docs-active-head">
+                <div>
+                  <h2 id="docs-active-title">Active Request: Request for Barangay Clearance</h2>
+                  <p class="docs-active-ref" id="docs-active-ref">
+                    Ref: REQ-2026-0842 · Submitted: Dec 24, 2026 · Target Release: Today, Dec 27, 2026
+                  </p>
+                </div>
+                <span class="docs-status-pill" id="docs-active-badge">● READY FOR PICKUP AT WINDOW 1</span>
+              </div>
+
+              <p class="docs-tracker-caption">Live tracker</p>
+              <ol class="docs-stepper" id="docs-stepper">
+                <li class="is-done">
+                  <span class="docs-step-dot" aria-hidden="true">✓</span>
+                  <strong>Submitted</strong>
+                  <small>Dec 24</small>
+                </li>
+                <li class="is-done">
+                  <span class="docs-step-dot" aria-hidden="true">✓</span>
+                  <strong>Verified</strong>
+                  <small>Dec 25</small>
+                </li>
+                <li class="is-done">
+                  <span class="docs-step-dot" aria-hidden="true">✓</span>
+                  <strong>Signed by Captain</strong>
+                  <small>Dec 26</small>
+                </li>
+                <li class="is-current">
+                  <span class="docs-step-dot" aria-hidden="true"></span>
+                  <strong>Ready for Pickup</strong>
+                  <small>Today</small>
+                </li>
+                <li>
+                  <span class="docs-step-dot" aria-hidden="true"></span>
+                  <strong>Released</strong>
+                  <small>Pending</small>
+                </li>
+              </ol>
+            </div>
+
+            <aside class="docs-claim-pass" aria-label="Window 1 claim pass">
+              <p class="docs-claim-label">CLAIM PASS</p>
+              <div class="docs-qr-box" id="docs-qr-box" aria-label="Claim QR code"></div>
+              <p class="docs-claim-fee" id="docs-claim-fee">Window 1 · Fee: ₱50.00 OTC Cash</p>
+              <button type="button" class="docs-claim-btn" id="docs-download-pass-btn">
+                ↓ Download Claim Pass (PDF)
+              </button>
+            </aside>
+          </section>
+
+          <section class="docs-section" id="docs-catalog-section">
+            <div class="docs-section-head">
+              <h2 id="docs-catalog-heading">Available Documents &amp; Permits to Request</h2>
+              <span class="docs-catalog-count" id="docs-catalog-count">11 items</span>
+            </div>
+            <div class="docs-items-grid" id="docs-items-grid"></div>
+          </section>
+
+          <section class="docs-section" id="docs-history-section" hidden>
+            <div class="docs-section-head">
+              <h2>Request History (Kasaysayan)</h2>
+              <span class="docs-catalog-count">Window 1 Ledger</span>
+            </div>
+            <div class="docs-table-wrap">
+              <table class="docs-table">
+                <thead>
+                  <tr>
+                    <th>Reference ID</th>
+                    <th>Document / Permit</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                    <th>OTC Fee</th>
+                  </tr>
+                </thead>
+                <tbody id="docs-history-tbody"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <aside class="docs-rail">
+          <section class="docs-rail-card">
+            <h2>Requirements Check &amp; Window 1 Guide</h2>
+            <ul class="docs-checklist">
+              <li><span class="docs-check-mark">✓</span> 1 Valid Government ID</li>
+              <li><span class="docs-check-mark">✓</span> Claim QR Code (on phone or printed)</li>
+              <li><span class="docs-check-mark">▢</span> ₱50.00 Exact Cash (OTC Window 1)</li>
+              <li><span class="docs-check-mark">📅</span> Schedule: Mon–Fri, 8:00 AM – 5:00 PM</li>
+            </ul>
+          </section>
+
+          <section class="docs-rail-card">
+            <div class="docs-rail-head">
+              <h2>Past Requests History (Kasaysayan)</h2>
+            </div>
+            <div class="docs-history-list" id="docs-rail-history"></div>
+          </section>
+        </aside>
+      </div>
+    </main>
+
+    <div class="docs-modal-backdrop" id="docs-modal-backdrop" hidden>
+      <div class="docs-modal docs-modal-wide" role="dialog" aria-modal="true" aria-labelledby="docs-modal-title">
+        <div class="docs-modal-head">
+          <div>
+            <h2 id="docs-modal-title">Request for Barangay Clearance Form</h2>
+            <p id="docs-modal-subtitle">OTC Cash-Only at Window 1 · No online payment · Draft preview has no logo or signature</p>
+          </div>
+          <div class="docs-modal-head-actions">
+            <button type="button" class="docs-preview-toggle-btn" id="docs-preview-toggle-btn">Show Preview</button>
+            <button type="button" class="docs-modal-close" id="docs-modal-close" aria-label="Close request form">×</button>
+          </div>
+        </div>
+
+        <div class="docs-modal-otc-bar">
+          <span aria-hidden="true">⚠️</span>
+          <p id="docs-modal-otc-text">
+            <strong>PAALALA:</strong> Over-the-Counter (OTC) Cash Only sa Window 1 ng Barangay Hall. Walang online payment upang iwas-scam.
+          </p>
+        </div>
+
+        <div class="docs-modal-body" id="docs-modal-body">
+          <form class="docs-form" id="docs-request-form">
+            <div class="docs-form-grid">
+              <label class="docs-field">
+                <span>Document / Permit Type</span>
+                <select id="docs-type-select" required></select>
+              </label>
+
+              <label class="docs-field">
+                <span>Number of Copies</span>
+                <input type="number" id="docs-copies-input" min="1" max="5" value="1" required />
+              </label>
+            </div>
+
+            <div class="docs-extra-group" id="docs-id-extra" hidden>
+              <div class="docs-form-grid-4">
+                <label class="docs-field">
+                  <span>First Name</span>
+                  <input type="text" id="docs-first-input" placeholder="Juan" />
+                </label>
+                <label class="docs-field">
+                  <span>Middle Name</span>
+                  <input type="text" id="docs-middle-input" placeholder="Mercado" />
+                </label>
+                <label class="docs-field">
+                  <span>Last Name</span>
+                  <input type="text" id="docs-last-input" placeholder="Dela Cruz" />
+                </label>
+                <label class="docs-field">
+                  <span>Suffix</span>
+                  <input type="text" id="docs-suffix-input" placeholder="None" />
+                </label>
+              </div>
+              <div class="docs-form-grid">
+                <label class="docs-field">
+                  <span>Date of Birth</span>
+                  <input type="date" id="docs-dob-input" />
+                </label>
+                <label class="docs-field">
+                  <span>Gender</span>
+                  <select id="docs-gender-input">
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Prefer not to say">Prefer not to say</option>
+                  </select>
+                </label>
+              </div>
+              <div class="docs-form-grid">
+                <label class="docs-field">
+                  <span>Blood Type</span>
+                  <select id="docs-blood-input">
+                    <option value="O+">O+</option>
+                    <option value="A+">A+</option>
+                    <option value="B+">B+</option>
+                    <option value="AB+">AB+</option>
+                    <option value="O-">O-</option>
+                    <option value="A-">A-</option>
+                    <option value="B-">B-</option>
+                    <option value="AB-">AB-</option>
+                  </select>
+                </label>
+                <label class="docs-field">
+                  <span>Civil Status</span>
+                  <select id="docs-civil-input">
+                    <option value="Single">Single</option>
+                    <option value="Married">Married</option>
+                    <option value="Widowed">Widowed</option>
+                    <option value="Separated">Separated</option>
+                  </select>
+                </label>
+              </div>
+              <div class="docs-form-grid">
+                <label class="docs-field">
+                  <span>Emergency Contact Name</span>
+                  <input type="text" id="docs-emer-name-input" placeholder="Maria M. Dela Cruz" />
+                </label>
+                <label class="docs-field">
+                  <span>Emergency Contact Number</span>
+                  <input type="tel" id="docs-emer-phone-input" placeholder="+63 918 765 4321" />
+                </label>
+              </div>
+            </div>
+
+            <div class="docs-extra-group" id="docs-cedula-extra" hidden>
+              <div class="docs-form-grid-4">
+                <label class="docs-field">
+                  <span>Surname</span>
+                  <input type="text" id="docs-ctc-surname" placeholder="Dela Cruz" />
+                </label>
+                <label class="docs-field">
+                  <span>First Name</span>
+                  <input type="text" id="docs-ctc-first" placeholder="Juan" />
+                </label>
+                <label class="docs-field">
+                  <span>Middle Name</span>
+                  <input type="text" id="docs-ctc-middle" placeholder="Mercado" />
+                </label>
+                <label class="docs-field">
+                  <span>TIN (If Any)</span>
+                  <input type="text" id="docs-ctc-tin" placeholder="000-000-000" />
+                </label>
+              </div>
+              <div class="docs-form-grid-4">
+                <label class="docs-field">
+                  <span>Sex</span>
+                  <select id="docs-ctc-sex">
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                  </select>
+                </label>
+                <label class="docs-field">
+                  <span>Citizenship</span>
+                  <input type="text" id="docs-ctc-citizenship" value="Filipino" />
+                </label>
+                <label class="docs-field">
+                  <span>Place of Birth</span>
+                  <input type="text" id="docs-ctc-pob" placeholder="San Pablo City, Laguna" />
+                </label>
+                <label class="docs-field">
+                  <span>Date of Birth</span>
+                  <input type="date" id="docs-ctc-dob" />
+                </label>
+              </div>
+              <div class="docs-form-grid-4">
+                <label class="docs-field">
+                  <span>Civil Status</span>
+                  <select id="docs-ctc-civil">
+                    <option value="Single">Single</option>
+                    <option value="Married">Married</option>
+                    <option value="Widowed">Widowed</option>
+                    <option value="Separated">Separated</option>
+                  </select>
+                </label>
+                <label class="docs-field">
+                  <span>Height</span>
+                  <input type="text" id="docs-ctc-height" placeholder="170 cm" />
+                </label>
+                <label class="docs-field">
+                  <span>Weight</span>
+                  <input type="text" id="docs-ctc-weight" placeholder="65 kg" />
+                </label>
+                <label class="docs-field">
+                  <span>Profession / Occupation</span>
+                  <input type="text" id="docs-ctc-occupation" placeholder="Employee / Self-Employed" />
+                </label>
+              </div>
+              <div class="docs-form-grid-4">
+                <label class="docs-field">
+                  <span>A. Basic Tax</span>
+                  <select id="docs-ctc-basic">
+                    <option value="5">₱5.00 Standard</option>
+                    <option value="1">₱1.00 Voluntary / Exempt</option>
+                  </select>
+                </label>
+                <label class="docs-field">
+                  <span>B.1 Gross Receipts (₱)</span>
+                  <input type="number" id="docs-ctc-gross" min="0" step="1000" value="0" />
+                </label>
+                <label class="docs-field">
+                  <span>B.2 Salaries / Income (₱)</span>
+                  <input type="number" id="docs-ctc-salaries" min="0" step="1000" value="0" />
+                </label>
+                <label class="docs-field">
+                  <span>Interest / Surcharge (₱)</span>
+                  <input type="number" id="docs-ctc-interest" min="0" step="0.5" value="0" />
+                </label>
+              </div>
+            </div>
+
+            <div class="docs-form-grid" id="docs-standard-name-row">
+              <label class="docs-field">
+                <span>Full Name (Auto-filled)</span>
+                <input type="text" id="docs-fullname-input" required />
+              </label>
+
+              <label class="docs-field">
+                <span>Mobile Number (For SMS Alerts)</span>
+                <input type="tel" id="docs-mobile-input" placeholder="+63 912 345 6789" required />
+              </label>
+            </div>
+
+            <label class="docs-field">
+              <span>Purok / Complete Address</span>
+              <input type="text" id="docs-address-input" required />
+            </label>
+
+            <label class="docs-field">
+              <span>Purpose / Reason</span>
+              <input type="text" id="docs-purpose-input" placeholder="e.g., Employment, Scholarship, Bank Requirement" required />
+            </label>
+
+            <div class="docs-extra-group" id="docs-residency-extra" hidden>
+              <div class="docs-form-grid">
+                <label class="docs-field">
+                  <span>Years of Residency</span>
+                  <input type="number" id="docs-years-input" min="0" max="100" value="5" />
+                </label>
+                <label class="docs-field">
+                  <span>Months</span>
+                  <input type="number" id="docs-months-input" min="0" max="11" value="0" />
+                </label>
+              </div>
+            </div>
+
+            <div class="docs-extra-group" id="docs-indigency-extra" hidden>
+              <div class="docs-form-grid">
+                <label class="docs-field">
+                  <span>Beneficiary Name</span>
+                  <input type="text" id="docs-beneficiary-input" placeholder="Leave blank if Self" />
+                </label>
+                <label class="docs-field">
+                  <span>Brief Reason / Notes</span>
+                  <input type="text" id="docs-notes-input" placeholder="e.g., College scholarship application" />
+                </label>
+              </div>
+            </div>
+
+            <div class="docs-extra-group" id="docs-jobseeker-extra" hidden>
+              <div class="docs-form-grid">
+                <label class="docs-field">
+                  <span>Educational Attainment</span>
+                  <select id="docs-edu-input">
+                    <option value="College Graduate">College Graduate</option>
+                    <option value="Senior High School">Senior High School</option>
+                    <option value="Vocational / Technical">Vocational / Technical</option>
+                    <option value="Undergraduate">Undergraduate</option>
+                  </select>
+                </label>
+                <label class="docs-field">
+                  <span>School / Institution Name</span>
+                  <input type="text" id="docs-school-input" placeholder="e.g., Pamantasan ng Lungsod ng San Pablo" />
+                </label>
+              </div>
+            </div>
+
+            <div class="docs-extra-group" id="docs-permit-extra" hidden>
+              <div class="docs-form-grid">
+                <label class="docs-field">
+                  <span>Application Type</span>
+                  <select id="docs-permit-kind">
+                    <option value="New Application">New Application</option>
+                    <option value="Renewal">Renewal</option>
+                  </select>
+                </label>
+                <label class="docs-field">
+                  <span id="docs-permit-name-label">Business / Project / Event Name</span>
+                  <input type="text" id="docs-permit-name" placeholder="e.g., Dela Cruz Sari-Sari Store" />
+                </label>
+              </div>
+              <div class="docs-form-grid">
+                <label class="docs-field">
+                  <span id="docs-permit-sub-label">Business Type / Scope</span>
+                  <input type="text" id="docs-permit-sub" placeholder="e.g., Retail / Repair / Sound System" />
+                </label>
+                <label class="docs-field">
+                  <span>Location / Route / Schedule</span>
+                  <input type="text" id="docs-permit-details" placeholder="Address, date/time, or hauling route" />
+                </label>
+              </div>
+            </div>
+
+            <label class="docs-checkbox-row">
+              <input type="checkbox" id="docs-sms-alert" checked />
+              <span>Send SMS alert when Ready for Pickup at Window 1</span>
+            </label>
+
+            <label class="docs-checkbox-row">
+              <input type="checkbox" id="docs-certify-check" required />
+              <span>I certify that all information provided above is true and accurate.</span>
+            </label>
+
+            <section class="docs-summary-card" aria-label="Application summary">
+              <h3>Application Summary</h3>
+              <dl class="docs-summary-list">
+                <div class="docs-summary-item">
+                  <dt>Document</dt>
+                  <dd id="docs-sum-doc">Request for Barangay Clearance</dd>
+                </div>
+                <div class="docs-summary-item">
+                  <dt>Fee</dt>
+                  <dd>
+                    <strong id="docs-sum-fee">₱50.00</strong>
+                    <small class="docs-sum-note" id="docs-sum-fee-note">(Pay strictly Over-the-Counter Cash at Window 1)</small>
+                  </dd>
+                </div>
+                <div class="docs-summary-item">
+                  <dt>Processing Time</dt>
+                  <dd>
+                    <span id="docs-sum-sla">1–2 Working Days</span>
+                    <small class="docs-sum-note" id="docs-sum-target">Target: Dec 29, 2026</small>
+                  </dd>
+                </div>
+                <div class="docs-summary-item">
+                  <dt>Status</dt>
+                  <dd id="docs-sum-status">Draft / Ready to Submit</dd>
+                </div>
+              </dl>
+
+              <div class="docs-summary-checklist-wrap">
+                <p class="docs-summary-subhead">Requirements Checklist</p>
+                <ul class="docs-summary-checklist" id="docs-sum-checklist"></ul>
+              </div>
+
+              <div class="docs-summary-actions">
+                <button type="submit" class="docs-primary-btn docs-btn-block" id="docs-submit-btn">
+                  Submit Application →
+                </button>
+                <button type="button" class="docs-secondary-btn docs-btn-block" id="docs-save-draft-btn">
+                  Save as Draft
+                </button>
+              </div>
+            </section>
+          </form>
+
+          <aside class="docs-preview-pane" aria-label="Live unsigned draft preview">
+            <div class="docs-preview-pane-head">
+              <h3>Live Draft Preview</h3>
+              <span>UNSIGNED · NO LOGO / STAMP</span>
+            </div>
+
+            <div class="docs-paper" id="docs-paper-doc">
+              <div class="docs-paper-warn">
+                ⚠️ PREVIEW ONLY · NOT DOWNLOADABLE · NO OFFICIAL LOGO, SIGNATURE, OR DRY SEAL
+              </div>
+
+              <div class="docs-paper-body">
+                <div class="docs-watermark" aria-hidden="true">
+                  SAMPLE / DRAFT · NOT FOR OFFICIAL USE · NO SIGNATURE
+                </div>
+
+                <div class="docs-paper-letterhead">
+                  <p>REPUBLIC OF THE PHILIPPINES</p>
+                  <p>PROVINCE OF LAGUNA</p>
+                  <p>CITY OF SAN PABLO</p>
+                  <p class="docs-paper-brgy" id="docs-prev-brgy">BARANGAY SAN JOSE</p>
+                  <p class="docs-paper-office">OFFICE OF THE PUNONG BARANGAY</p>
+                </div>
+
+                <h4 class="docs-paper-title" id="docs-prev-title">BARANGAY CLEARANCE</h4>
+
+                <div class="docs-paper-content" id="docs-prev-content"></div>
+
+                <div class="docs-paper-footer">
+                  <div class="docs-paper-placeholder-box">
+                    [OFFICIAL SEAL &amp; STAMP<br />APPLIED AT WINDOW 1]
+                  </div>
+                  <div class="docs-paper-signoff">
+                    <span class="docs-paper-unsigned-pill">UNSIGNED · FOR PREVIEW ONLY</span>
+                    <p class="docs-paper-captain">HON. PUNONG BARANGAY</p>
+                    <p class="docs-paper-role">Signature affixed upon release</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="docs-paper-warn">
+                ⚠️ OFFICIAL SIGNED COPY ISSUED ONLY UPON PICKUP AT WINDOW 1
+              </div>
+            </div>
+
+            <div class="docs-id-card-preview" id="docs-id-card-preview" hidden>
+              <div class="docs-paper-warn">
+                ⚠️ DRAFT ID PREVIEW · NO OFFICIAL LOGO, SIGNATURE, OR DRY SEAL
+              </div>
+              <div class="docs-id-card-top">
+                <div>
+                  <p class="docs-id-sub">REPUBLIKA NG PILIPINAS · DRAFT</p>
+                  <h4>BARANGAY RESIDENT ID</h4>
+                </div>
+                <span class="docs-id-tag">PREVIEW ONLY</span>
+              </div>
+              <div class="docs-id-card-grid">
+                <div class="docs-id-photo-slot">1x1 PHOTO<br />(AT WINDOW 1)</div>
+                <div class="docs-id-details">
+                  <p class="docs-id-name" id="docs-id-prev-name">JUAN M. DELA CRUZ</p>
+                  <p id="docs-id-prev-addr">Purok 3, Barangay San Jose</p>
+                  <p id="docs-id-prev-meta">Blood: O+ · Civil: Single</p>
+                  <p id="docs-id-prev-emer">Emergency: Maria M. Dela Cruz</p>
+                </div>
+              </div>
+              <div class="docs-id-card-foot">
+                <span>ID No: DRAFT-2026</span>
+                <span>UNSIGNED · CLAIM AT WINDOW 1</span>
+              </div>
+            </div>
+
+            <div class="docs-ctc-preview" id="docs-cedula-preview" hidden>
+              <div class="docs-paper-warn">
+                ⚠️ DRAFT CTC PREVIEW · NOT FOR OFFICIAL USE · NO SEAL OR SIGNATURE
+              </div>
+
+              <div class="docs-ctc-sheet">
+                <div class="docs-ctc-watermark" aria-hidden="true">DRAFT PREVIEW</div>
+
+                <div class="docs-ctc-top">
+                  <div class="docs-ctc-top-left">COMMUNITY TAX CERTIFICATE</div>
+                  <div class="docs-ctc-top-mid">INDIVIDUAL</div>
+                  <div class="docs-ctc-top-right">DRAFT-2026</div>
+                </div>
+
+                <div class="docs-ctc-meta-row">
+                  <div class="docs-ctc-cell docs-ctc-year">
+                    <span class="docs-ctc-lbl">YEAR</span>
+                    <strong id="docs-ctc-sheet-year">2026</strong>
+                  </div>
+                  <div class="docs-ctc-cell docs-ctc-place">
+                    <span class="docs-ctc-lbl">PLACE OF ISSUE (City/Mun./Prov)</span>
+                    <strong id="docs-ctc-sheet-place">SAN PABLO CITY, LAGUNA</strong>
+                  </div>
+                  <div class="docs-ctc-cell docs-ctc-date">
+                    <span class="docs-ctc-lbl">DATE ISSUED</span>
+                    <strong id="docs-ctc-sheet-date">12-27-26</strong>
+                  </div>
+                  <div class="docs-ctc-cell docs-ctc-copy">
+                    <strong>TAXPAYER’S DRAFT</strong>
+                  </div>
+                </div>
+
+                <div class="docs-ctc-name-row">
+                  <div class="docs-ctc-cell docs-ctc-name-main">
+                    <span class="docs-ctc-lbl">NAME (SURNAME) &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; (FIRST) &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; (MIDDLE)</span>
+                    <strong id="docs-ctc-sheet-name">DELA CRUZ, JUAN MERCADO</strong>
+                  </div>
+                  <div class="docs-ctc-cell docs-ctc-tin-box">
+                    <span class="docs-ctc-lbl">TIN (If Any)</span>
+                    <strong id="docs-ctc-sheet-tin">000-000-000</strong>
+                  </div>
+                </div>
+
+                <div class="docs-ctc-addr-row">
+                  <div class="docs-ctc-cell docs-ctc-addr-main">
+                    <span class="docs-ctc-lbl">ADDRESS</span>
+                    <strong id="docs-ctc-sheet-addr">BARANGAY SAN JOSE, SAN PABLO CITY, LAGUNA</strong>
+                  </div>
+                  <div class="docs-ctc-cell docs-ctc-sex-box">
+                    <span class="docs-ctc-lbl">SEX</span>
+                    <div class="docs-ctc-mini-checks">
+                      <span id="docs-ctc-sex-m">[ ] 1 MALE</span>
+                      <span id="docs-ctc-sex-f">[ ] 2 FEMALE</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="docs-ctc-bio-row">
+                  <div class="docs-ctc-cell">
+                    <span class="docs-ctc-lbl">CITIZENSHIP</span>
+                    <strong id="docs-ctc-sheet-cit">Filipino</strong>
+                  </div>
+                  <div class="docs-ctc-cell">
+                    <span class="docs-ctc-lbl">ICR NO.</span>
+                    <strong>—</strong>
+                  </div>
+                  <div class="docs-ctc-cell">
+                    <span class="docs-ctc-lbl">PLACE OF BIRTH</span>
+                    <strong id="docs-ctc-sheet-pob">San Pablo City, Laguna</strong>
+                  </div>
+                  <div class="docs-ctc-cell">
+                    <span class="docs-ctc-lbl">HEIGHT</span>
+                    <strong id="docs-ctc-sheet-height">170 cm</strong>
+                  </div>
+                </div>
+
+                <div class="docs-ctc-civil-row">
+                  <div class="docs-ctc-cell docs-ctc-civil-main">
+                    <span class="docs-ctc-lbl">CIVIL STATUS</span>
+                    <strong id="docs-ctc-sheet-civil">Single</strong>
+                  </div>
+                  <div class="docs-ctc-cell">
+                    <span class="docs-ctc-lbl">DATE OF BIRTH</span>
+                    <strong id="docs-ctc-sheet-dob">11/24/1995</strong>
+                  </div>
+                  <div class="docs-ctc-cell">
+                    <span class="docs-ctc-lbl">WEIGHT</span>
+                    <strong id="docs-ctc-sheet-weight">65 kg</strong>
+                  </div>
+                </div>
+
+                <div class="docs-ctc-occ-row">
+                  <div class="docs-ctc-cell docs-ctc-occ-main">
+                    <span class="docs-ctc-lbl">PROFESSION / OCCUPATION / BUSINESS</span>
+                    <strong id="docs-ctc-sheet-occ">Employee</strong>
+                  </div>
+                  <div class="docs-ctc-cell docs-ctc-col-amt">
+                    <span class="docs-ctc-lbl">TAXABLE AMOUNT</span>
+                  </div>
+                  <div class="docs-ctc-cell docs-ctc-col-due">
+                    <span class="docs-ctc-lbl">COMMUNITY TAX DUE</span>
+                  </div>
+                </div>
+
+                <table class="docs-ctc-grid-table">
+                  <tbody>
+                    <tr>
+                      <td><strong>A.</strong> BASIC COMMUNITY TAX (5.00) Voluntary or Exempted (1.00)</td>
+                      <td class="docs-ctc-shade"></td>
+                      <td class="docs-ctc-num" id="docs-ctc-sheet-basic">5.00</td>
+                    </tr>
+                    <tr>
+                      <td><strong>B.</strong> ADDITIONAL COMMUNITY TAX (tax not to exceed P5,000.00)</td>
+                      <td class="docs-ctc-shade"></td>
+                      <td class="docs-ctc-num docs-ctc-shade" id="docs-ctc-sheet-add">0.00</td>
+                    </tr>
+                    <tr>
+                      <td>1. GROSS RECEIPTS OR EARNINGS (P1.00 / P1,000.00)</td>
+                      <td class="docs-ctc-num" id="docs-ctc-sheet-gross">0.00</td>
+                      <td class="docs-ctc-num" id="docs-ctc-sheet-gross-due">0.00</td>
+                    </tr>
+                    <tr>
+                      <td>2. SALARIES OR INCOME FROM OCCUPATION (P1.00 / P1,000.00)</td>
+                      <td class="docs-ctc-num" id="docs-ctc-sheet-sal">0.00</td>
+                      <td class="docs-ctc-num" id="docs-ctc-sheet-sal-due">0.00</td>
+                    </tr>
+                    <tr>
+                      <td>3. INCOME FROM REAL PROPERTY (P1.00 / P1,000.00)</td>
+                      <td class="docs-ctc-num">0.00</td>
+                      <td class="docs-ctc-num">0.00</td>
+                    </tr>
+                  </tbody>
+                </table>
+
+                <div class="docs-ctc-bottom-row">
+                  <div class="docs-ctc-thumb">
+                    <strong>Right Thumb Print</strong>
+                    <small>(At Window 1)</small>
+                  </div>
+                  <div class="docs-ctc-sig-col">
+                    <div class="docs-ctc-sig-top">TAXPAYER’S SIGNATURE (UNSIGNED DRAFT)</div>
+                    <div class="docs-ctc-sig-bot">
+                      <strong>MUNICIPAL / CITY TREASURER</strong>
+                      <small>Affixed upon OTC release</small>
+                    </div>
+                  </div>
+                  <div class="docs-ctc-totals-col">
+                    <div class="docs-ctc-tot-line"><span>TOTAL</span><strong id="docs-ctc-sheet-sub">5.00</strong></div>
+                    <div class="docs-ctc-tot-line"><span>INTEREST</span><strong id="docs-ctc-sheet-int">0.00</strong></div>
+                    <div class="docs-ctc-tot-line is-final"><span>TOTAL PAID</span><strong id="docs-ctc-sheet-total">₱5.00</strong></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="docs-paper-warn">
+                ⚠️ OFFICIAL CTC ISSUED ONLY AT WINDOW 1 · OTC CASH
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+
+    <div class="docs-toast" id="docs-toast" role="status" aria-live="polite" hidden></div>
+  </div>
+  <script src="./docs.js"></script>
+</body>
+</html>

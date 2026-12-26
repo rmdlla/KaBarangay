@@ -376,17 +376,30 @@
       };
 
       const ADMIN_ROLES = new Set(["admin", "super_admin", "barangay_captain"]);
+      const OFFICIAL_ROLES = new Set([
+        "secretary",
+        "treasurer",
+        "kagawad",
+        "sk_chairman",
+        "staff",
+        "official",
+        "officials",
+      ]);
 
       window.onAuthSuccess = function (loginData) {
         const role = (loginData?.user?.role || "").toLowerCase();
+        window.kbCurrentUser = loginData?.user || null;
+
         if (ADMIN_ROLES.has(role)) {
           location.hash = "admin/approvals";
           window.initAdminApprovalPage?.("#app-view");
           return;
         }
+
         if (typeof window.navigateTo === "function") {
           document.body.classList.remove("auth-active-mode");
-          window.navigateTo(role === "resident" ? "resident" : "official");
+          const target = OFFICIAL_ROLES.has(role) ? "officials" : "residents";
+          window.navigateTo(target);
         }
       };
 

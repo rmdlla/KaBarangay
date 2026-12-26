@@ -9,6 +9,45 @@ function kbPrefersReducedMotion() {
   return Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 }
 
+function dismissKbIntro(immediate = false) {
+  const intro = document.getElementById("kb-intro");
+  if (!intro) return;
+  intro.style.pointerEvents = "none";
+  if (immediate) {
+    intro.classList.add("is-leaving", "is-hidden");
+    return;
+  }
+  intro.classList.add("is-leaving");
+  window.setTimeout(() => {
+    intro.classList.add("is-hidden");
+  }, 720);
+}
+
+function ensureStylesheet(href, id) {
+  if (!href || document.getElementById(id)) return Promise.resolve();
+  return new Promise((resolve) => {
+    const link = document.createElement("link");
+    link.id = id;
+    link.rel = "stylesheet";
+    link.href = `${href}?v=${Date.now()}`;
+    link.onload = () => resolve();
+    link.onerror = () => resolve();
+    document.head.appendChild(link);
+  });
+}
+
+function ensureScript(src, id) {
+  if (!src || document.getElementById(id)) return Promise.resolve();
+  return new Promise((resolve) => {
+    const script = document.createElement("script");
+    script.id = id;
+    script.src = `${src}?v=${Date.now()}`;
+    script.onload = () => resolve();
+    script.onerror = () => resolve();
+    document.body.appendChild(script);
+  });
+}
+
 /**
  * Reusable soft-glass fade + zoom helper for Auth cards (Log In / Create Account / Back).
  */
@@ -61,7 +100,7 @@ async function loadView(folder, fileName, onLoaded) {
     window.scrollTo({ top: 0, behavior: "instant" });
 
     if (typeof onLoaded === "function") {
-      onLoaded();
+      await onLoaded();
     }
 
     if (typeof window.initPageTransitions === "function") {
@@ -80,6 +119,7 @@ async function loadView(folder, fileName, onLoaded) {
     }
   } catch (err) {
     console.error(err);
+    dismissKbIntro(true);
     appView.classList.remove("is-fading-out", "is-fading-in");
     appView.innerHTML = `
       <div style="max-width:600px; margin:80px auto; padding:32px; background:#11263d; border-radius:14px; text-align:center;">
@@ -103,18 +143,28 @@ function toggleLang(el, lang) {
 }
 
 /**
- * Navigation router for Guest, Demo, Auth, and future slices (Resident, Official)
+ * Navigation router for Guest, Demo, Auth, Residents, and Officials
  */
 function navigateTo(section, subView = "") {
   if (section === "guest") {
-    document.body.classList.remove("demo-active-mode", "auth-active-mode");
+    document.body.classList.remove(
+      "demo-active-mode",
+      "auth-active-mode",
+      "residents-active-mode",
+      "officials-active-mode"
+    );
     window.location.hash = "";
     loadView("guest", "guest", window.initGuestPage);
     return;
   }
 
   if (section === "demo") {
-    document.body.classList.remove("auth-active-mode");
+    dismissKbIntro(true);
+    document.body.classList.remove(
+      "auth-active-mode",
+      "residents-active-mode",
+      "officials-active-mode"
+    );
     document.body.classList.add("demo-active-mode");
     window.location.hash = "demo";
     loadView("demo", "demo", window.initDemoPage);
@@ -122,8 +172,13 @@ function navigateTo(section, subView = "") {
   }
 
   if (section === "auth") {
+    dismissKbIntro(true);
     const mode = subView === "signup" ? "signup" : "login";
-    document.body.classList.remove("demo-active-mode");
+    document.body.classList.remove(
+      "demo-active-mode",
+      "residents-active-mode",
+      "officials-active-mode"
+    );
     document.body.classList.add("auth-active-mode");
     window.location.hash = `auth/${mode}`;
     loadView("auth", "auth", () => {
@@ -134,8 +189,48 @@ function navigateTo(section, subView = "") {
     return;
   }
 
+  if (section === "residents") {
+    dismissKbIntro(true);
+    document.body.classList.remove(
+      "demo-active-mode",
+      "auth-active-mode",
+      "officials-active-mode"
+    );
+    document.body.classList.add("residents-active-mode");
+    window.location.hash = "residents";
+    loadView("residents", "residents", async () => {
+      await ensureStylesheet("residents/residents.css", "kb-residents-css");
+      await ensureScript("residents/residents.js", "kb-residents-js");
+      if (typeof window.initResidentsPage === "function") {
+        window.initResidentsPage();
+      }
+    });
+    return;
+  }
+
+  if (section === "officials") {
+    dismissKbIntro(true);
+    document.body.classList.remove(
+      "demo-active-mode",
+      "auth-active-mode",
+      "residents-active-mode"
+    );
+    document.body.classList.add("officials-active-mode");
+    window.location.hash = "officials";
+    loadView("officials", "officials", async () => {
+      await ensureStylesheet("officials/officials.css", "kb-officials-css");
+      await ensureScript("officials/officials.js", "kb-officials-js");
+      if (typeof window.initOfficialsPage === "function") {
+        window.initOfficialsPage();
+      }
+    });
+    return;
+  }
+
   alert(`Coming next: ${section.toUpperCase()} (${subView || "home"}) screen!`);
 }
+
+window.navigateTo = navigateTo;
 
 function resolveHashRoute() {
   const rawHash = window.location.hash.replace(/^#/, "").trim();
@@ -145,7 +240,13 @@ function resolveHashRoute() {
   }
 
   const [section, subView = ""] = rawHash.split("/");
-  if (section === "auth" || section === "demo" || section === "guest") {
+  if (
+    section === "auth" ||
+    section === "demo" ||
+    section === "guest" ||
+    section === "residents" ||
+    section === "officials"
+  ) {
     navigateTo(section, subView);
   } else {
     navigateTo("guest");
@@ -174,16 +275,18 @@ function copyKbEmails(btn) {
     const intro = document.getElementById("kb-intro");
     if (!intro) return;
 
+    if (window.location.hash && window.location.hash !== "#") {
+      dismissKbIntro(true);
+      return;
+    }
+
     const prefersReduced =
       window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const duration = prefersReduced ? 450 : 3800;
 
     window.setTimeout(() => {
-      intro.classList.add("is-leaving");
-      window.setTimeout(() => {
-        intro.classList.add("is-hidden");
-      }, 720);
+      dismissKbIntro(false);
     }, duration);
   });
 })();

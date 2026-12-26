@@ -1,0 +1,523 @@
+<div class="res-portal" id="residents-portal">
+  <!-- Top Brand & Resident Greeting Header -->
+  <header class="res-header">
+    <div class="res-header-inner">
+      <div class="res-brand-cluster">
+        <div class="res-logos">
+          <!-- 1. KaBarangay Logo (Brand Anchor) -->
+          <a href="#residents" class="res-logo-link res-logo-kb-link" title="KaBarangay Home" aria-label="KaBarangay Home">
+            <img
+              src="shared/assets/KaBarangay Logo.png"
+              alt="KaBarangay Logo"
+              class="res-logo-img res-logo-kb"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';"
+            />
+            <span class="res-logo-fallback res-logo-kb-fallback" aria-hidden="true">KB</span>
+          </a>
+
+          <!-- 2. Bagong Pilipinas Logo -->
+          <div class="res-logo-slot" title="Bagong Pilipinas">
+            <img
+              src="shared/assets/Bagong_Pilipinas_Logo.svg"
+              alt="Bagong Pilipinas Logo"
+              class="res-logo-img res-logo-bp"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';"
+            />
+            <span class="res-logo-fallback res-logo-bp-fallback" aria-hidden="true">BP</span>
+          </div>
+
+          <span class="res-logo-divider" aria-hidden="true"></span>
+
+          <!-- 3. Replaceable Barangay Logo (editable only by Officials) -->
+          <div class="res-brgy-seal-wrap" title="Official Barangay Seal (managed by Barangay Officials)">
+            <img
+              id="res-barangay-logo"
+              src=""
+              alt="Barangay Seal"
+              class="res-logo-img res-logo-brgy"
+              hidden
+            />
+            <span id="res-barangay-logo-fallback" class="res-logo-fallback res-logo-brgy-fallback" aria-hidden="true">
+              BRGY
+            </span>
+          </div>
+        </div>
+
+        <div class="res-brand-copy">
+          <p class="res-brand-name">KaBarangay</p>
+          <p class="res-brand-tagline">Connecting every barangay, safely &amp; transparently</p>
+        </div>
+      </div>
+
+      <div class="res-header-right">
+        <div class="res-greeting-box">
+          <p class="res-greeting-title">
+            <span id="res-greeting-time">Magandang gabi</span>,
+            <strong id="res-user-name">Resident</strong>!
+          </p>
+          <p class="res-greeting-location" id="res-user-location">
+            Loading barangay location...
+          </p>
+        </div>
+
+        <div class="res-weather-box" aria-label="Local weather and time">
+          <div class="res-weather-main">
+            <span class="res-weather-icon" aria-hidden="true">⛅</span>
+            <span id="res-weather-temp">26°C · Partly Cloudy</span>
+          </div>
+          <p class="res-weather-date" id="res-live-clock">
+            Sabado, Disyembre 26, 2026
+          </p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Slim Sub-Navigation Bar -->
+  <nav class="res-subnav" aria-label="Resident portal navigation">
+    <div class="res-subnav-inner">
+      <div class="res-subnav-links">
+        <!-- Services Dropdown (clickable service rows + hover/click preview flyouts) -->
+        <div class="res-nav-dropdown" data-dropdown="services">
+          <button
+            type="button"
+            class="res-nav-btn res-nav-btn-active"
+            id="res-services-menu-btn"
+            data-dropdown-btn="services"
+            aria-expanded="false"
+            aria-controls="res-services-dropdown"
+          >
+            Services <span class="res-caret" aria-hidden="true">▾</span>
+          </button>
+          <div class="res-dropdown-panel" id="res-services-dropdown" hidden>
+            <div class="res-submenu-group" data-submenu-group>
+              <div class="res-submenu-row">
+                <button type="button" class="res-submenu-action" data-service="documents">
+                  Document &amp; Permit Request Desk
+                </button>
+                <button
+                  type="button"
+                  class="res-submenu-toggle"
+                  data-submenu-toggle
+                  aria-expanded="false"
+                  aria-label="Preview documents and permits"
+                >
+                  <span class="res-sub-arrow" aria-hidden="true">▸</span>
+                </button>
+              </div>
+              <div class="res-submenu-panel" hidden>
+                <p class="res-submenu-heading">Certificates / Clearances</p>
+                <ul class="res-submenu-list">
+                  <li>Barangay Clearance</li>
+                  <li>Certificate of Indigency</li>
+                  <li>Certificate of Residency</li>
+                  <li>First-Time Jobseeker Certification</li>
+                </ul>
+                <p class="res-submenu-heading">Barangay Permits</p>
+                <ul class="res-submenu-list">
+                  <li>Business Clearance / Permit</li>
+                  <li>Building / Renovation / Fencing</li>
+                  <li>Excavation / Utility Works</li>
+                  <li>Event / Sound System Permit</li>
+                  <li>Hauling / Transport Permit</li>
+                </ul>
+              </div>
+            </div>
+
+            <button type="button" data-service="incident">Ulat Purok (Incident Report)</button>
+
+            <div class="res-submenu-group" data-submenu-group>
+              <div class="res-submenu-row">
+                <button type="button" class="res-submenu-action" data-service="health">
+                  Health &amp; Ayuda Welfare
+                </button>
+                <button
+                  type="button"
+                  class="res-submenu-toggle"
+                  data-submenu-toggle
+                  aria-expanded="false"
+                  aria-label="Preview health and ayuda services"
+                >
+                  <span class="res-sub-arrow" aria-hidden="true">▸</span>
+                </button>
+              </div>
+              <div class="res-submenu-panel" hidden>
+                <ul class="res-submenu-list">
+                  <li>Free Medicine Stock Updates</li>
+                  <li>Senior &amp; PWD Payouts</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="res-submenu-group" data-submenu-group>
+              <div class="res-submenu-row">
+                <button type="button" class="res-submenu-action" data-service="facility">
+                  Facility Booking
+                </button>
+                <button
+                  type="button"
+                  class="res-submenu-toggle"
+                  data-submenu-toggle
+                  aria-expanded="false"
+                  aria-label="Preview facility booking options"
+                >
+                  <span class="res-sub-arrow" aria-hidden="true">▸</span>
+                </button>
+              </div>
+              <div class="res-submenu-panel" hidden>
+                <ul class="res-submenu-list">
+                  <li>Covered Court</li>
+                  <li>Barangay Hall</li>
+                  <li>Tents &amp; Monobloc Chairs</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="res-submenu-group" data-submenu-group>
+              <div class="res-submenu-row">
+                <button type="button" class="res-submenu-action" data-service="lupon">
+                  Lupon Mediation (PD 1508)
+                </button>
+                <button
+                  type="button"
+                  class="res-submenu-toggle"
+                  data-submenu-toggle
+                  aria-expanded="false"
+                  aria-label="Preview Lupon mediation details"
+                >
+                  <span class="res-sub-arrow" aria-hidden="true">▸</span>
+                </button>
+              </div>
+              <div class="res-submenu-panel" hidden>
+                <ul class="res-submenu-list">
+                  <li>Confidential Dispute Filing</li>
+                  <li>Hearing Schedules &amp; Status History</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Community Dropdown (replaces Upcoming Events) -->
+        <div class="res-nav-dropdown" data-dropdown="community">
+          <button
+            type="button"
+            class="res-nav-btn"
+            id="res-community-menu-btn"
+            data-dropdown-btn="community"
+            aria-expanded="false"
+            aria-controls="res-community-dropdown"
+          >
+            Community <span class="res-caret" aria-hidden="true">▾</span>
+          </button>
+          <div class="res-dropdown-panel" id="res-community-dropdown" hidden>
+            <button type="button" data-community="events">Events</button>
+            <button type="button" data-community="programs">Programs</button>
+            <div class="res-submenu-group" data-submenu-group>
+              <div class="res-submenu-row">
+                <button type="button" class="res-submenu-action" data-community="registrations">
+                  Registrations
+                </button>
+                <button
+                  type="button"
+                  class="res-submenu-toggle"
+                  data-submenu-toggle
+                  aria-expanded="false"
+                  aria-label="Preview community registrations"
+                >
+                  <span class="res-sub-arrow" aria-hidden="true">▸</span>
+                </button>
+              </div>
+              <div class="res-submenu-panel" hidden>
+                <ul class="res-submenu-list">
+                  <li>Pet Registration</li>
+                  <li>Senior / PWD ID Renewal</li>
+                  <li>Volunteer &amp; SK Sign-ups</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Public Safety Dropdown -->
+        <div class="res-nav-dropdown" data-dropdown="safety">
+          <button
+            type="button"
+            class="res-nav-btn"
+            id="res-safety-menu-btn"
+            data-dropdown-btn="safety"
+            aria-expanded="false"
+            aria-controls="res-safety-dropdown"
+          >
+            Public Safety <span class="res-caret" aria-hidden="true">▾</span>
+          </button>
+          <div class="res-dropdown-panel" id="res-safety-dropdown" hidden>
+            <button type="button" data-safety="sos">Incident Reports &amp; SOS</button>
+            <button type="button" data-safety="alerts">Instant Alerts</button>
+          </div>
+        </div>
+
+        <a href="#res-announcements-section" class="res-nav-link">Announcements</a>
+        <a href="#res-news-section" class="res-nav-link">News &amp; Updates</a>
+        <a href="#res-accomplishments-section" class="res-nav-link">Accomplishments</a>
+        <a href="#res-transparency-section" class="res-nav-link" id="res-transparency-link">Transparency Board</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Workspace: Collapsible Sidebar + Docked Hamburger Rail Handle -->
+  <div class="res-workspace" id="res-workspace">
+    <div class="res-drawer-backdrop" id="res-drawer-backdrop" hidden></div>
+
+    <!-- Far-right hamburger button that follows the sidebar as it expands -->
+    <button
+      type="button"
+      class="res-rail-toggle"
+      id="res-drawer-open-btn"
+      aria-label="Expand or collapse account sidebar"
+      aria-controls="res-drawer"
+      aria-expanded="false"
+      title="Account Sidebar"
+    >
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+
+    <aside class="res-drawer" id="res-drawer" aria-label="Resident account sidebar" hidden>
+      <div class="res-drawer-head">
+        <div>
+          <strong id="res-drawer-name">Resident</strong>
+          <p id="res-drawer-email">resident@kabarangay.ph</p>
+          <span class="res-verify-pill" id="res-verify-pill">Pending Verification</span>
+        </div>
+        <button type="button" class="res-drawer-close" id="res-drawer-close-btn" aria-label="Collapse sidebar">×</button>
+      </div>
+
+      <div class="res-drawer-body">
+        <button type="button" class="res-drawer-item" id="res-action-profile">
+          <span>👤</span> My Profile &amp; Digital Resident ID
+        </button>
+        <button type="button" class="res-drawer-item" id="res-action-requests">
+          <span>📦</span> Track My Document Requests
+        </button>
+        <button type="button" class="res-drawer-item" id="res-action-reports">
+          <span>📍</span> My Incident Reports &amp; Drafts
+        </button>
+        <button type="button" class="res-drawer-item" id="res-action-suggestions">
+          <span>💡</span> Citizen Suggestion Box
+        </button>
+        <hr class="res-drawer-sep" />
+        <button type="button" class="res-drawer-item res-drawer-logout" id="res-logout-btn">
+          <span>🚪</span> Log Out
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="res-main">
+      <!-- Anti-Scam OTC Cash-Only Reminder -->
+      <div class="res-otc-banner" role="alert">
+        <span class="res-otc-icon" aria-hidden="true">⚠️</span>
+        <p>
+          <strong>PAALALA:</strong> Over-the-Counter (OTC) Cash Only sa Window 1 ng Barangay Hall.
+          Walang online payment para iwas-scam.
+        </p>
+      </div>
+
+      <!-- Active Request Strip (shown when user has an active request) -->
+      <section class="res-tracker-strip" id="res-tracker-strip" aria-label="Active document request status" hidden>
+        <div class="res-tracker-meta">
+          <span class="res-tracker-label">Active Request:</span>
+          <strong id="res-tracker-title">Barangay Clearance</strong>
+          <span class="res-tracker-id" id="res-tracker-ref">ID: REQ-2026-0842</span>
+        </div>
+        <ol class="res-tracker-steps" id="res-tracker-steps">
+          <li class="is-done">Submitted</li>
+          <li class="is-done">Verified</li>
+          <li class="is-current">Signed</li>
+          <li>Ready for Pickup</li>
+          <li>Released</li>
+        </ol>
+      </section>
+
+      <!-- Full-Column Split Band: Left column stays aligned from top to bottom, Right rail has Events on top & Hotlines below -->
+      <div class="res-upper-split">
+        <div class="res-upper-primary">
+          <!-- Quick Services Grid (5 services) -->
+          <section class="res-section res-section-first" id="res-services-section">
+            <div class="res-section-head">
+              <h2><span class="res-head-icon" aria-hidden="true">⚡</span> Quick Services · Mabilisang Serbisyo</h2>
+              <button type="button" class="res-view-all-btn" data-view-all="services">View All</button>
+            </div>
+
+            <div class="res-services-grid">
+              <article class="res-service-card">
+                <div class="res-service-top">
+                  <span class="res-service-badge badge-navy" aria-hidden="true">📄</span>
+                  <div class="res-service-copy">
+                    <h3>Document &amp; Permit Request Desk</h3>
+                    <p>Clearance, Indigency, Residency, First-Time Jobseeker, Business &amp; Barangay Permits</p>
+                  </div>
+                </div>
+                <button type="button" class="res-service-cta cta-navy" data-service="documents">
+                  Request Document →
+                </button>
+              </article>
+
+              <article class="res-service-card">
+                <div class="res-service-top">
+                  <span class="res-service-badge badge-red" aria-hidden="true">📍</span>
+                  <div class="res-service-copy">
+                    <h3>Ulat Purok (Incident)</h3>
+                    <p>Report broken streetlight, potholes, or clogged drain</p>
+                  </div>
+                </div>
+                <button type="button" class="res-service-cta cta-navy" data-service="incident">
+                  Report Incident →
+                </button>
+              </article>
+
+              <article class="res-service-card">
+                <div class="res-service-top">
+                  <span class="res-service-badge badge-emerald" aria-hidden="true">➕</span>
+                  <div class="res-service-copy">
+                    <h3>Health &amp; Ayuda Welfare</h3>
+                    <p>Free medicine stock updates &amp; Senior/PWD payouts</p>
+                  </div>
+                </div>
+                <button type="button" class="res-service-cta cta-navy" data-service="health">
+                  View Health Center →
+                </button>
+              </article>
+
+              <article class="res-service-card">
+                <div class="res-service-top">
+                  <span class="res-service-badge badge-gold" aria-hidden="true">🏟️</span>
+                  <div class="res-service-copy">
+                    <h3>Facility Booking</h3>
+                    <p>Covered court, Barangay Hall, tents &amp; monobloc chairs</p>
+                  </div>
+                </div>
+                <button type="button" class="res-service-cta cta-navy" data-service="facility">
+                  Book Facilities →
+                </button>
+              </article>
+
+              <article class="res-service-card">
+                <div class="res-service-top">
+                  <span class="res-service-badge badge-slate" aria-hidden="true">⚖️</span>
+                  <div class="res-service-copy">
+                    <h3>Lupon Mediation (PD 1508)</h3>
+                    <p>Confidential dispute filing, hearing schedules &amp; status history</p>
+                  </div>
+                </div>
+                <button type="button" class="res-service-cta cta-navy" data-service="lupon">
+                  File Consultation →
+                </button>
+              </article>
+            </div>
+          </section>
+
+          <!-- Announcements & Advisories -->
+          <section class="res-section" id="res-announcements-section">
+            <div class="res-section-head">
+              <h2><span class="res-head-icon" aria-hidden="true">📢</span> Announcements &amp; Advisories · Mga Paalala</h2>
+              <button type="button" class="res-view-all-btn" id="res-view-all-announcements" data-view-all="announcements">
+                View All
+              </button>
+            </div>
+            <div class="res-cards-3" id="res-announcements-grid"></div>
+          </section>
+
+          <!-- News & Updates Hub -->
+          <section class="res-section" id="res-news-section">
+            <div class="res-section-head">
+              <h2><span class="res-head-icon" aria-hidden="true">📰</span> News &amp; Updates · Anunsyo at Balita</h2>
+              <button type="button" class="res-view-all-btn" id="res-view-all-news" data-view-all="news">
+                View All
+              </button>
+            </div>
+            <div class="res-cards-3" id="res-news-grid"></div>
+          </section>
+
+          <!-- Accomplishments Hub (aligned with left rail) -->
+          <section class="res-section" id="res-accomplishments-section">
+            <div class="res-section-head">
+              <h2><span class="res-head-icon" aria-hidden="true">🏆</span> Accomplishments · Mga Nakamit at Proyekto</h2>
+              <button type="button" class="res-view-all-btn" id="res-view-all-accomplishments" data-view-all="accomplishments">
+                View All
+              </button>
+            </div>
+            <div class="res-cards-4" id="res-accomplishments-grid"></div>
+          </section>
+
+          <!-- Transparency Board Hub (aligned with left rail) -->
+          <section class="res-section" id="res-transparency-section">
+            <div class="res-section-head">
+              <h2><span class="res-head-icon" aria-hidden="true">📊</span> Transparency Board · Buod ng Pondo at Ulat</h2>
+              <button type="button" class="res-view-all-btn" id="res-view-all-transparency" data-view-all="transparency">
+                View All
+              </button>
+            </div>
+            <div class="res-transparency-grid" id="res-transparency-grid"></div>
+          </section>
+        </div>
+
+        <!-- Right Rails: Upcoming Events (TOP) + Emergency Contacts / Hotlines (BOTTOM) -->
+        <aside class="res-right-rails" aria-label="Upcoming barangay events and emergency contacts">
+          <section class="res-events-rail" id="res-events-rail" aria-label="Upcoming barangay events">
+            <div class="res-events-rail-head">
+              <h2><span class="res-head-icon" aria-hidden="true">📅</span> Upcoming Events</h2>
+              <button type="button" class="res-view-all-btn res-view-all-sm" id="res-view-all-events" data-view-all="events">
+                View All
+              </button>
+            </div>
+            <div class="res-events-rail-list" id="res-events-rail-list"></div>
+          </section>
+
+          <section class="res-emergency-rail" id="res-emergency-rail" aria-label="Barangay emergency contacts">
+            <div class="res-emergency-head">
+              <div class="res-emergency-title-row">
+                <span class="res-emergency-badge" aria-hidden="true">🚨</span>
+                <div>
+                  <h2>Emergency Contacts</h2>
+                  <p id="res-emergency-scope">Placeholder · Brgy. Directory</p>
+                </div>
+              </div>
+              <button type="button" class="res-view-all-btn res-view-all-sm" id="res-view-all-hotlines" data-view-all="hotlines">
+                View All
+              </button>
+            </div>
+
+            <div class="res-emergency-list" id="res-emergency-list"></div>
+
+            <div class="res-emergency-foot">
+              <p class="res-emergency-note">
+                Numbers adapt to the resident&apos;s verified barangay once backend directory sync is enabled.
+              </p>
+              <button type="button" class="res-emergency-copy-all" id="res-copy-hotlines-btn">
+                Copy All Hotlines
+              </button>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <!-- Floating 24/7 AI Assistant Bubble -->
+  <button
+    type="button"
+    class="res-ai-fab"
+    id="res-ai-fab"
+    aria-label="Open KaBarangay 24/7 AI Assistant"
+    title="KaBarangay 24/7 AI Assistant"
+  >
+    <span class="res-ai-icon" aria-hidden="true">🤖</span>
+    <span class="res-ai-label">KaBarangay AI</span>
+  </button>
+
+  <!-- Lightweight Feedback Toast -->
+  <div class="res-toast" id="res-toast" role="status" aria-live="polite" hidden></div>
+</div>
