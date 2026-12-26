@@ -132,8 +132,8 @@
       </nav>
 
       <div class="nav-actions">
-        <button class="btn-nav-link" onclick="navigateTo('auth', 'login')">Log In</button>
-        <button class="btn btn-gold" onclick="navigateTo('auth', 'signup')">Sign Up</button>
+        <button class="btn-nav-link" type="button" onclick="navigateTo('auth', 'login')">Log In</button>
+        <button class="btn btn-gold" type="button" onclick="navigateTo('auth', 'signup')">Sign Up</button>
       </div>
     </div>
   </header>
@@ -409,6 +409,31 @@
         }
       }
 
+      function hideIntroOverlay() {
+        const intro = document.getElementById("kb-intro");
+        if (!intro) return;
+        intro.classList.add("is-hidden", "is-done");
+        intro.style.display = "none";
+      }
+
+      function renderStaticServicesFallback() {
+        if (!appView || appView.children.length > 0) return;
+        appView.innerHTML = `
+          <section id="hero" class="kb-section" style="padding: 120px 24px 64px; max-width: 1120px; margin: 0 auto;">
+            <h1>KaBarangay</h1>
+            <p>Digital platform for Philippine barangay services and Window 1 OTC requests.</p>
+            <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:20px;">
+              <a class="btn btn-gold" href="residents/docs/docs.html">Documents &amp; Permits</a>
+              <button type="button" class="btn btn-nav-link" onclick="navigateTo('auth', 'login')">Log In</button>
+            </div>
+          </section>
+          <section id="services" class="kb-section" style="padding: 32px 24px 80px; max-width: 1120px; margin: 0 auto;">
+            <h2>Services</h2>
+            <p><a href="residents/docs/docs.html">Open Resident Document Requests</a></p>
+          </section>
+        `;
+      }
+
       window.addEventListener("scroll", requestSync, { passive: true });
       window.addEventListener("resize", requestSync, { passive: true });
       window.addEventListener("hashchange", () => {
@@ -419,8 +444,17 @@
       window.initPageTransitions();
       applyFrame();
 
+      window.addEventListener("DOMContentLoaded", () => {
+        setTimeout(() => {
+          renderStaticServicesFallback();
+          hideIntroOverlay();
+          window.initPageTransitions();
+          applyFrame();
+        }, 1200);
+      });
+
       window.kbSessionReady = (async function () {
-        const user = await window.kbAuth?.restoreSession?.();
+        const user = await window.kbAuth?.restoreSession?.().catch(() => null);
         window.kbCurrentUser = user || null;
         if (user && typeof window.onAuthSessionRestored === "function") {
           window.onAuthSessionRestored(user);
