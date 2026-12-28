@@ -254,6 +254,15 @@
     }
   }
 
+  function setCachedUser(user) {
+    if (!user) return;
+    const target = getActiveSessionStorage() || (hasRememberedDevice() ? localStorage : sessionStorage);
+    try {
+      target.setItem(USER_KEY, JSON.stringify(user));
+    } catch (_) {}
+    window.kbCurrentUser = user;
+  }
+
   function saveSession(loginData, rememberDevice = false) {
     const persistent = Boolean(rememberDevice);
     const target = getStorage(persistent);
@@ -273,6 +282,7 @@
       }
       if (loginData?.user) {
         target.setItem(USER_KEY, JSON.stringify(loginData.user));
+        window.kbCurrentUser = loginData.user;
       }
     } catch (_) {}
   }
@@ -285,31 +295,34 @@
       sessionStorage.removeItem(TOKEN_KEY);
       sessionStorage.removeItem(USER_KEY);
     } catch (_) {}
+    window.kbCurrentUser = null;
   }
 
-  async function restoreSession() {
+  async function fetchCurrentUserProfile() {
     const token = getAccessToken();
     if (!token) return null;
 
-    const activeStore = getActiveSessionStorage();
     let res;
     try {
-      res = await fetch(`${API_BASE}/auth/me`, {
+      res = await fetch(`${API_BASE}/users/me`, {
         headers: { Authorization: `Bearer ${token}` },
+        cache: "no-store",
       });
     } catch (_) {
       return getCachedUser();
     }
 
-    if (!res.ok) {
+    if (res.status === 401 || res.status === 403) {
       clearSession();
       return null;
     }
 
+    if (!res.ok) {
+      return getCachedUser();
+    }
+
     const user = await res.json();
-    try {
-      (activeStore || sessionStorage).setItem(USER_KEY, JSON.stringify(user));
-    } catch (_) {}
+    setCachedUser(user);
     return user;
   }
 
@@ -317,10 +330,12 @@
     apiBase: API_BASE,
     getToken: getAccessToken,
     getUser: getCachedUser,
+    setUser: setCachedUser,
     isRemembered: hasRememberedDevice,
     formatFullName: formatUserFullName,
     clearSession,
-    restoreSession,
+    restoreSession: fetchCurrentUserProfile,
+    refreshUser: fetchCurrentUserProfile,
     logout(redirectHash = "auth/login") {
       clearSession();
       document.body.classList.add("auth-active-mode");
@@ -522,6 +537,7 @@
   window.openSignupModal = function () {
     const overlay = $("signup-overlay");
     if (!overlay) return;
+    document.body.classList.add("auth-active-mode");
     signupLastFocus = document.activeElement;
     overlay.hidden = false;
     setSignupStep(1);
@@ -1091,9 +1107,11 @@
       });
 
       window.addEventListener("hashchange", () => {
-        if (location.hash.startsWith("#auth/signup")) {
+        const hash = location.hash || "";
+        if (hash.startsWith("#auth/signup")) {
+          applySignupRoleMode();
           window.openSignupModal();
-        } else if (location.hash === "#auth/login") {
+        } else if (hash === "#auth/login" || hash.startsWith("#auth/login")) {
           closeSignupOverlay(false);
         }
       });
@@ -1165,14 +1183,19 @@
         try {
           const data = await postJson("/auth/login", { email, password });
           saveSession(data, rememberDevice);
-          const role = data?.user?.role || "resident";
-          const displayName = formatUserFullName(data?.user) || data?.user?.email || email;
+          const hydratedUser = (await fetchCurrentUserProfile()) || data?.user || null;
+          const payload = { ...data, user: hydratedUser };
+          const role = hydratedUser?.role || "resident";
+          const displayName = formatUserFullName(hydratedUser) || hydratedUser?.email || email;
           showMessage(successBox, `Signed in as ${displayName} (${role}).`);
 
           loginRedirectTimer = setTimeout(() => {
             if (typeof window.onAuthSuccess === "function") {
               teardownAuthView();
-              window.onAuthSuccess(data);
+              window.onAuthSuccess(payload);
+            } else if (role === "resident") {
+              teardownAuthView();
+              window.navigateTo?.("residents");
             } else {
               goToLandingFallback();
             }
@@ -1226,6 +1249,7 @@
     }
 
     if (subView === "signup" || location.hash.startsWith("#auth/signup")) {
+      applySignupRoleMode();
       window.openSignupModal();
     } else {
       closeSignupOverlay(false);

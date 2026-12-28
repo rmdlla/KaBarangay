@@ -1,0 +1,184 @@
+<div id="rProfileBackdrop" class="rprof-backdrop" hidden>
+  <div class="rprof-modal" role="dialog" aria-modal="true" aria-labelledby="rProfileTitle">
+    <div class="rprof-header">
+      <div>
+        <h2 id="rProfileTitle">Resident Profile</h2>
+        <p class="rprof-subtitle">Update your details for automatic document request hydration.</p>
+      </div>
+      <button type="button" id="rProfileCloseBtn" class="rprof-close" aria-label="Close modal">&times;</button>
+    </div>
+
+    <form id="rProfileForm" class="rprof-body">
+      <div class="rprof-avatar-section">
+        <div class="rprof-avatar-wrap">
+          <img id="rProfileAvatarImg" class="rprof-avatar-img" alt="Profile picture" hidden />
+          <div id="rProfileAvatarFallback" class="rprof-avatar-fallback">JD</div>
+        </div>
+        <div class="rprof-avatar-actions">
+          <label for="rProfileAvatarInput" class="rprof-btn rprof-btn-secondary">Upload Photo</label>
+          <input type="file" id="rProfileAvatarInput" accept="image/jpeg,image/png,image/webp" hidden />
+          <small class="rprof-hint">JPG, PNG, or WEBP (max 2MB)</small>
+        </div>
+      </div>
+
+      <div class="rprof-section-title">Personal Information</div>
+      <div class="rprof-grid">
+        <div class="rprof-field">
+          <label for="rProfFirstName">First Name</label>
+          <input type="text" id="rProfFirstName" name="first_name" required />
+        </div>
+        <div class="rprof-field">
+          <label for="rProfMiddleName">Middle Name (Optional)</label>
+          <input type="text" id="rProfMiddleName" name="middle_name" />
+        </div>
+        <div class="rprof-field">
+          <label for="rProfLastName">Last Name</label>
+          <input type="text" id="rProfLastName" name="last_name" required />
+        </div>
+        <div class="rprof-field">
+          <label for="rProfSuffix">Suffix (Optional)</label>
+          <input type="text" id="rProfSuffix" name="suffix" placeholder="Jr., Sr., III" />
+        </div>
+        <div class="rprof-field">
+          <label for="rProfBirthDate">Date of Birth</label>
+          <input type="date" id="rProfBirthDate" name="birth_date" />
+        </div>
+        <div class="rprof-field">
+          <label for="rProfBirthPlace">Place of Birth</label>
+          <input type="text" id="rProfBirthPlace" name="birth_place" placeholder="City / Municipality, Province" />
+        </div>
+        <div class="rprof-field">
+          <label for="rProfSex">Sex</label>
+          <select id="rProfSex" name="sex">
+            <option value="">Select</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+          </select>
+        </div>
+        <div class="rprof-field">
+          <label for="rProfCivilStatus">Civil Status</label>
+          <select id="rProfCivilStatus" name="civil_status">
+            <option value="">Select</option>
+            <option value="Single">Single</option>
+            <option value="Married">Married</option>
+            <option value="Widowed">Widowed</option>
+            <option value="Separated">Separated</option>
+          </select>
+        </div>
+        <div class="rprof-field rprof-full">
+          <label for="rProfCitizenship">Citizenship</label>
+          <input type="text" id="rProfCitizenship" name="citizenship" placeholder="Filipino" />
+        </div>
+      </div>
+
+      <div class="rprof-section-title">Account Contact (Read-Only)</div>
+      <div class="rprof-grid">
+        <div class="rprof-field">
+          <div class="rprof-label-row">
+            <label for="rProfContact">Contact Number</label>
+            <button
+              type="button"
+              class="rprof-info-btn"
+              data-info-target="contact"
+              aria-label="Contact number update info"
+              title="To update your contact number or email, go to Account Settings / Security Settings."
+            >i</button>
+          </div>
+          <input type="tel" id="rProfContact" name="contact_number" readonly />
+        </div>
+        <div class="rprof-field">
+          <div class="rprof-label-row">
+            <label for="rProfEmail">Email Address</label>
+            <button
+              type="button"
+              class="rprof-info-btn"
+              data-info-target="email"
+              aria-label="Email update info"
+              title="To update your contact number or email, go to Account Settings / Security Settings."
+            >i</button>
+          </div>
+          <input type="email" id="rProfEmail" name="email" readonly />
+        </div>
+        <div id="rProfAccountInfoNote" class="rprof-info-note rprof-full" hidden>
+          To update your contact number, email, or password, use Account Settings / Security Settings (available in a later update).
+        </div>
+      </div>
+
+      <div class="rprof-section-title">Address &amp; Residency</div>
+      <div class="rprof-grid">
+        <div class="rprof-field">
+          <label for="rProfHouseNo">Home Number / Bldg No. / Apt</label>
+          <input type="text" id="rProfHouseNo" name="house_unit_no" placeholder="e.g., Unit 4B / Blk 2 Lot 5" />
+        </div>
+        <div class="rprof-field">
+          <label for="rProfStreetPurok">Street or Purok</label>
+          <input type="text" id="rProfStreetPurok" name="street_purok" placeholder="e.g., Purok 3, Maharlika St." />
+        </div>
+
+        <div class="rprof-field rprof-combo-field" data-combo="region">
+          <label for="rProfRegionSearch">Region</label>
+          <div class="rprof-combo-wrap">
+            <input type="text" id="rProfRegionSearch" name="region_name" placeholder="Search region..." autocomplete="off" />
+            <ul id="rProfRegionList" class="rprof-combo-list" hidden></ul>
+          </div>
+        </div>
+
+        <div class="rprof-field rprof-combo-field" data-combo="province">
+          <label for="rProfProvinceSearch">Province</label>
+          <div class="rprof-combo-wrap">
+            <input type="text" id="rProfProvinceSearch" name="province_name" placeholder="Select region first..." autocomplete="off" disabled />
+            <ul id="rProfProvinceList" class="rprof-combo-list" hidden></ul>
+          </div>
+        </div>
+
+        <div class="rprof-field rprof-combo-field" data-combo="city">
+          <label for="rProfCitySearch">City / Municipality</label>
+          <div class="rprof-combo-wrap">
+            <input type="text" id="rProfCitySearch" name="city_name" placeholder="Select province first..." autocomplete="off" disabled />
+            <ul id="rProfCityList" class="rprof-combo-list" hidden></ul>
+          </div>
+        </div>
+
+        <div class="rprof-field rprof-combo-field" data-combo="barangay">
+          <label for="rProfBarangaySearch">Barangay</label>
+          <div class="rprof-combo-wrap">
+            <input type="text" id="rProfBarangaySearch" name="barangay_name" placeholder="Select city first..." autocomplete="off" disabled />
+            <ul id="rProfBarangayList" class="rprof-combo-list" hidden></ul>
+          </div>
+        </div>
+
+        <div class="rprof-field">
+          <label for="rProfResidencySince">Date Moved In (When Tumira)</label>
+          <input type="date" id="rProfResidencySince" name="residency_since" />
+        </div>
+        <div class="rprof-field">
+          <label for="rProfLengthOfLiving">Length of Living (Auto-Computed)</label>
+          <input type="text" id="rProfLengthOfLiving" name="length_of_living" readonly />
+        </div>
+        <div class="rprof-field rprof-full">
+          <label for="rProfAddressPreview">Formatted Address (Reverse Order)</label>
+          <input type="text" id="rProfAddressPreview" name="address" readonly />
+        </div>
+      </div>
+
+      <div class="rprof-section-title">Emergency Contact</div>
+      <div class="rprof-grid">
+        <div class="rprof-field">
+          <label for="rProfEmergName">Contact Name</label>
+          <input type="text" id="rProfEmergName" name="emergency_contact_name" />
+        </div>
+        <div class="rprof-field">
+          <label for="rProfEmergPhone">Contact Number</label>
+          <input type="tel" id="rProfEmergPhone" name="emergency_contact_phone" placeholder="09XXXXXXXXX" />
+        </div>
+      </div>
+
+      <p id="rProfileStatusMsg" class="rprof-status" hidden></p>
+
+      <div class="rprof-footer">
+        <button type="button" id="rProfileCancelBtn" class="rprof-btn rprof-btn-secondary">Cancel</button>
+        <button type="submit" id="rProfileSaveBtn" class="rprof-btn rprof-btn-primary">Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>

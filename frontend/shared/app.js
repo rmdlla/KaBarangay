@@ -48,9 +48,6 @@ function ensureScript(src, id) {
   });
 }
 
-/**
- * Reusable soft-glass fade + zoom helper for Auth cards (Log In / Create Account / Back).
- */
 window.kbTransitionAuthCard = async function kbTransitionAuthCard(swapFn) {
   const target =
     appView?.querySelector(".auth-card, .auth-shell, .auth-container, #auth-card") || appView;
@@ -74,9 +71,6 @@ window.kbTransitionAuthCard = async function kbTransitionAuthCard(swapFn) {
   nextTarget.classList.add("kb-auth-fade-in");
 };
 
-/**
- * Loads a feature's HTML fragment into #app-view with soft-glass fade + zoom + drift
- */
 async function loadView(folder, fileName, onLoaded) {
   const token = ++kbViewTransitionToken;
   try {
@@ -132,9 +126,6 @@ async function loadView(folder, fileName, onLoaded) {
   }
 }
 
-/**
- * Language toggle placeholder (EN | TL)
- */
 function toggleLang(el, lang) {
   const parent = el.parentElement;
   parent.querySelectorAll("span").forEach((s) => s.classList.remove("lang-active"));
@@ -142,10 +133,31 @@ function toggleLang(el, lang) {
   console.log(`Language switched to: ${lang}`);
 }
 
-/**
- * Navigation router for Guest, Demo, Auth, Residents, and Officials
- */
-function navigateTo(section, subView = "") {
+function parseHashRoute(rawHash) {
+  const cleaned = String(rawHash || "").replace(/^#/, "").trim();
+  const [pathPart, queryPart = ""] = cleaned.split("?");
+  const segments = pathPart.split("/").filter(Boolean);
+  const section = segments[0] || "guest";
+  const subView = segments[1] || "";
+  const search = queryPart ? `?${queryPart}` : "";
+  return { section, subView, search };
+}
+
+function setHashPreservingQuery(nextPath, querySearch = "") {
+  const current = String(window.location.hash || "").replace(/^#/, "");
+  const [currentPath, currentQuery = ""] = current.split("?");
+  const effectiveQuery = querySearch
+    ? querySearch.replace(/^\?/, "")
+    : currentPath === nextPath
+    ? currentQuery
+    : "";
+  const targetHash = effectiveQuery ? `${nextPath}?${effectiveQuery}` : nextPath;
+  if (current !== targetHash) {
+    window.location.hash = targetHash;
+  }
+}
+
+function navigateTo(section, subView = "", querySearch = "") {
   if (section === "guest") {
     document.body.classList.remove(
       "demo-active-mode",
@@ -166,7 +178,7 @@ function navigateTo(section, subView = "") {
       "officials-active-mode"
     );
     document.body.classList.add("demo-active-mode");
-    window.location.hash = "demo";
+    setHashPreservingQuery("demo", querySearch);
     loadView("demo", "demo", window.initDemoPage);
     return;
   }
@@ -180,8 +192,9 @@ function navigateTo(section, subView = "") {
       "officials-active-mode"
     );
     document.body.classList.add("auth-active-mode");
-    window.location.hash = `auth/${mode}`;
-    loadView("auth", "auth", () => {
+    setHashPreservingQuery(`auth/${mode}`, querySearch);
+    loadView("auth", "auth", async () => {
+      await ensureScript("auth/auth.js", "kb-auth-js");
       if (typeof window.initAuthPage === "function") {
         window.initAuthPage(mode);
       }
@@ -197,10 +210,14 @@ function navigateTo(section, subView = "") {
       "officials-active-mode"
     );
     document.body.classList.add("residents-active-mode");
-    window.location.hash = "residents";
+    setHashPreservingQuery("residents", querySearch);
     loadView("residents", "residents", async () => {
+      await ensureScript("auth/auth.js", "kb-auth-js");
       await ensureStylesheet("residents/residents.css", "kb-residents-css");
       await ensureScript("residents/residents.js", "kb-residents-js");
+      if (typeof window.kbAuth?.restoreSession === "function") {
+        await window.kbAuth.restoreSession();
+      }
       if (typeof window.initResidentsPage === "function") {
         window.initResidentsPage();
       }
@@ -216,8 +233,9 @@ function navigateTo(section, subView = "") {
       "residents-active-mode"
     );
     document.body.classList.add("officials-active-mode");
-    window.location.hash = "officials";
+    setHashPreservingQuery("officials", querySearch);
     loadView("officials", "officials", async () => {
+      await ensureScript("auth/auth.js", "kb-auth-js");
       await ensureStylesheet("officials/officials.css", "kb-officials-css");
       await ensureScript("officials/officials.js", "kb-officials-js");
       if (typeof window.initOfficialsPage === "function") {
@@ -239,7 +257,7 @@ function resolveHashRoute() {
     return;
   }
 
-  const [section, subView = ""] = rawHash.split("/");
+  const { section, subView, search } = parseHashRoute(rawHash);
   if (
     section === "auth" ||
     section === "demo" ||
@@ -247,7 +265,7 @@ function resolveHashRoute() {
     section === "residents" ||
     section === "officials"
   ) {
-    navigateTo(section, subView);
+    navigateTo(section, subView, search);
   } else {
     navigateTo("guest");
   }

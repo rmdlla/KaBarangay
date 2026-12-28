@@ -1,10 +1,8 @@
 <div class="res-portal" id="residents-portal">
-  <!-- Top Brand & Resident Greeting Header -->
   <header class="res-header">
     <div class="res-header-inner">
       <div class="res-brand-cluster">
         <div class="res-logos">
-          <!-- 1. KaBarangay Logo (Brand Anchor) -->
           <a href="#residents" class="res-logo-link res-logo-kb-link" title="KaBarangay Home" aria-label="KaBarangay Home">
             <img
               src="shared/assets/KaBarangay Logo.png"
@@ -15,7 +13,6 @@
             <span class="res-logo-fallback res-logo-kb-fallback" aria-hidden="true">KB</span>
           </a>
 
-          <!-- 2. Bagong Pilipinas Logo -->
           <div class="res-logo-slot" title="Bagong Pilipinas">
             <img
               src="shared/assets/Bagong_Pilipinas_Logo.svg"
@@ -28,7 +25,6 @@
 
           <span class="res-logo-divider" aria-hidden="true"></span>
 
-          <!-- 3. Replaceable Barangay Logo (editable only by Officials) -->
           <div class="res-brgy-seal-wrap" title="Official Barangay Seal (managed by Barangay Officials)">
             <img
               id="res-barangay-logo"
@@ -73,11 +69,9 @@
     </div>
   </header>
 
-  <!-- Slim Sub-Navigation Bar -->
   <nav class="res-subnav" aria-label="Resident portal navigation">
     <div class="res-subnav-inner">
       <div class="res-subnav-links">
-        <!-- Services Dropdown (clickable service rows + hover/click preview flyouts) -->
         <div class="res-nav-dropdown" data-dropdown="services">
           <button
             type="button"
@@ -198,7 +192,6 @@
           </div>
         </div>
 
-        <!-- Community Dropdown (replaces Upcoming Events) -->
         <div class="res-nav-dropdown" data-dropdown="community">
           <button
             type="button"
@@ -239,7 +232,6 @@
           </div>
         </div>
 
-        <!-- Public Safety Dropdown -->
         <div class="res-nav-dropdown" data-dropdown="safety">
           <button
             type="button"
@@ -265,11 +257,9 @@
     </div>
   </nav>
 
-  <!-- Workspace: Collapsible Sidebar + Docked Hamburger Rail Handle -->
   <div class="res-workspace" id="res-workspace">
     <div class="res-drawer-backdrop" id="res-drawer-backdrop" hidden></div>
 
-    <!-- Far-right hamburger button that follows the sidebar as it expands -->
     <button
       type="button"
       class="res-rail-toggle"
@@ -296,7 +286,7 @@
 
       <div class="res-drawer-body">
         <button type="button" class="res-drawer-item" id="res-action-profile">
-          <span>👤</span> My Profile &amp; Digital Resident ID
+          <span>👤</span> My Profile
         </button>
         <button type="button" class="res-drawer-item" id="res-action-requests">
           <span>📦</span> Track My Document Requests
@@ -314,9 +304,7 @@
       </div>
     </aside>
 
-    <!-- Main Content -->
     <main class="res-main">
-      <!-- Anti-Scam OTC Cash-Only Reminder -->
       <div class="res-otc-banner" role="alert">
         <span class="res-otc-icon" aria-hidden="true">⚠️</span>
         <p>
@@ -325,7 +313,6 @@
         </p>
       </div>
 
-      <!-- Active Request Strip (shown when user has an active request) -->
       <section class="res-tracker-strip" id="res-tracker-strip" aria-label="Active document request status" hidden>
         <div class="res-tracker-meta">
           <span class="res-tracker-label">Active Request:</span>
@@ -341,10 +328,8 @@
         </ol>
       </section>
 
-      <!-- Full-Column Split Band: Left column stays aligned from top to bottom, Right rail has Events on top & Hotlines below -->
       <div class="res-upper-split">
         <div class="res-upper-primary">
-          <!-- Quick Services Grid (5 services) -->
           <section class="res-section res-section-first" id="res-services-section">
             <div class="res-section-head">
               <h2><span class="res-head-icon" aria-hidden="true">⚡</span> Quick Services · Mabilisang Serbisyo</h2>
@@ -419,7 +404,6 @@
             </div>
           </section>
 
-          <!-- Announcements & Advisories -->
           <section class="res-section" id="res-announcements-section">
             <div class="res-section-head">
               <h2><span class="res-head-icon" aria-hidden="true">📢</span> Announcements &amp; Advisories · Mga Paalala</h2>
@@ -430,7 +414,6 @@
             <div class="res-cards-3" id="res-announcements-grid"></div>
           </section>
 
-          <!-- News & Updates Hub -->
           <section class="res-section" id="res-news-section">
             <div class="res-section-head">
               <h2><span class="res-head-icon" aria-hidden="true">📰</span> News &amp; Updates · Anunsyo at Balita</h2>
@@ -441,7 +424,6 @@
             <div class="res-cards-3" id="res-news-grid"></div>
           </section>
 
-          <!-- Accomplishments Hub (aligned with left rail) -->
           <section class="res-section" id="res-accomplishments-section">
             <div class="res-section-head">
               <h2><span class="res-head-icon" aria-hidden="true">🏆</span> Accomplishments · Mga Nakamit at Proyekto</h2>
@@ -452,7 +434,6 @@
             <div class="res-cards-4" id="res-accomplishments-grid"></div>
           </section>
 
-          <!-- Transparency Board Hub (aligned with left rail) -->
           <section class="res-section" id="res-transparency-section">
             <div class="res-section-head">
               <h2><span class="res-head-icon" aria-hidden="true">📊</span> Transparency Board · Buod ng Pondo at Ulat</h2>
@@ -464,7 +445,6 @@
           </section>
         </div>
 
-        <!-- Right Rails: Upcoming Events (TOP) + Emergency Contacts / Hotlines (BOTTOM) -->
         <aside class="res-right-rails" aria-label="Upcoming barangay events and emergency contacts">
           <section class="res-events-rail" id="res-events-rail" aria-label="Upcoming barangay events">
             <div class="res-events-rail-head">
@@ -506,7 +486,6 @@
     </main>
   </div>
 
-  <!-- Floating 24/7 AI Assistant Bubble -->
   <button
     type="button"
     class="res-ai-fab"
@@ -518,6 +497,5 @@
     <span class="res-ai-label">KaBarangay AI</span>
   </button>
 
-  <!-- Lightweight Feedback Toast -->
   <div class="res-toast" id="res-toast" role="status" aria-live="polite" hidden></div>
 </div>

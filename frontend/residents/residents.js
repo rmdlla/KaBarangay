@@ -1,10 +1,14 @@
 (function () {
+  const API_ORIGIN = "http://127.0.0.1:8000";
   const BRGY_LOGO_KEY = "kb_barangay_logo_url";
+  const RPROFILE_CSS_ID = "kb-rprofile-css";
+  const RPROFILE_SCRIPT_ID = "kb-rprofile-js";
   const $ = (id) => document.getElementById(id);
 
   let toastTimer = null;
   let viewportBound = false;
   let leaveTimer = null;
+  let rProfileLoadPromise = null;
 
   const expandedSections = {
     announcements: false,
@@ -176,8 +180,110 @@
     { label: "Audit Status", value: "Clean", sub: "COA Compliance Summary" },
   ];
 
+  function resolveAssetUrl(url) {
+    const raw = String(url || "").trim();
+    if (!raw) return "";
+    if (/^(https?:\/\/|blob:|data:)/i.test(raw)) return raw;
+    if (raw.startsWith("/")) return `${API_ORIGIN}${raw}`;
+    return `${API_ORIGIN}/${raw}`;
+  }
+
+  function getInitials(user) {
+    const f = String(user?.first_name || "").trim();
+    const l = String(user?.last_name || "").trim();
+    if (f && l) return (f[0] + l[0]).toUpperCase();
+    const parts = String(user?.full_name || "").trim().split(/\s+/).filter(Boolean);
+    if (!parts.length) return "KB";
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  }
+
+  function getFrontendBaseUrl() {
+    const pathname = window.location.pathname || "/";
+    const idx = pathname.indexOf("/frontend/");
+    if (idx !== -1) {
+      return `${window.location.origin}${pathname.slice(0, idx)}/frontend`;
+    }
+    return `${window.location.origin}/frontend`;
+  }
+
+  function ensureRProfileAssets() {
+    const base = getFrontendBaseUrl();
+
+    if (!document.getElementById(RPROFILE_CSS_ID)) {
+      const link = document.createElement("link");
+      link.id = RPROFILE_CSS_ID;
+      link.rel = "stylesheet";
+      link.href = `${base}/residents/profile/rProfile.css`;
+      document.head.appendChild(link);
+    }
+
+    if (rProfileLoadPromise) return rProfileLoadPromise;
+
+    rProfileLoadPromise = (async () => {
+      if (!document.getElementById("rProfileBackdrop")) {
+        const res = await fetch(`${base}/residents/profile/rProfile.html`, { cache: "no-store" });
+        if (!res.ok) throw new Error("Failed to load rProfile.html");
+        const html = await res.text();
+        let root = document.getElementById("rProfileModalRoot");
+        if (!root) {
+          root = document.createElement("div");
+          root.id = "rProfileModalRoot";
+          document.body.appendChild(root);
+        }
+        root.innerHTML = html;
+      }
+
+      if (typeof window.openRProfileModal !== "function") {
+        await new Promise((resolve, reject) => {
+          const existing = document.getElementById(RPROFILE_SCRIPT_ID);
+          if (existing) {
+            existing.addEventListener("load", resolve, { once: true });
+            existing.addEventListener("error", reject, { once: true });
+            return;
+          }
+          const script = document.createElement("script");
+          script.id = RPROFILE_SCRIPT_ID;
+          script.src = `${base}/residents/profile/rProfile.js`;
+          script.onload = resolve;
+          script.onerror = reject;
+          document.body.appendChild(script);
+        });
+      }
+
+      if (typeof window.initRProfileModal === "function") {
+        window.initRProfileModal();
+      }
+    })().catch((err) => {
+      rProfileLoadPromise = null;
+      throw err;
+    });
+
+    return rProfileLoadPromise;
+  }
+
+  async function openResidentProfileModal() {
+    try {
+      await ensureRProfileAssets();
+      let currentUser =
+        (window.kbAuth?.refreshUser ? await window.kbAuth.refreshUser() : null) ||
+        (window.kbAuth?.getUser ? window.kbAuth.getUser() : null) ||
+        window.kbCurrentUser ||
+        {};
+      window.kbCurrentUser = currentUser;
+      populateUserHeader(currentUser);
+      if (typeof window.openRProfileModal === "function") {
+        window.openRProfileModal(currentUser);
+      } else {
+        showToast("Profile modal is unavailable.");
+      }
+    } catch (_) {
+      showToast("Unable to load profile modal.");
+    }
+  }
+
   function getGreetingByHour() {
-    const h = new Date().getHours();
+    const h = new Date().Hours ? new Date().Hours : new Date().getHours();
     if (h < 12) return "Magandang umaga";
     if (h < 18) return "Magandang hapon";
     return "Magandang gabi";
@@ -222,7 +328,7 @@
     }
 
     if (url) {
-      img.src = url;
+      img.src = resolveAssetUrl(url);
       img.hidden = false;
       fallback.style.display = "none";
       img.onerror = () => {
@@ -233,6 +339,28 @@
       img.hidden = true;
       fallback.style.display = "inline-flex";
     }
+  }
+
+  function applyUserAvatar(user) {
+    const avatarUrl = resolveAssetUrl(user?.avatar_url);
+    const initials = getInitials(user);
+
+    document.querySelectorAll("[data-res-avatar-img]").forEach((img) => {
+      if (avatarUrl) {
+        img.src = avatarUrl;
+        img.hidden = false;
+        img.onerror = () => {
+          img.hidden = true;
+        };
+      } else {
+        img.hidden = true;
+      }
+    });
+
+    document.querySelectorAll("[data-res-avatar-initials]").forEach((el) => {
+      el.textContent = initials;
+      el.hidden = Boolean(avatarUrl);
+    });
   }
 
   function renderEmergencyContacts(user) {
@@ -278,6 +406,7 @@
 
     const fullName =
       (window.kbAuth?.formatFullName && window.kbAuth.formatFullName(user)) ||
+      user?.full_name ||
       user?.first_name ||
       "Resident";
 
@@ -305,6 +434,7 @@
     }
 
     applyBarangayLogo(user);
+    applyUserAvatar(user);
     renderEmergencyContacts(user);
   }
 
@@ -587,12 +717,29 @@
     if ($("res-drawer-open-btn")) $("res-drawer-open-btn").setAttribute("aria-expanded", "false");
 
     const cachedUser = window.kbAuth?.getUser ? window.kbAuth.getUser() : null;
+    window.kbCurrentUser = cachedUser || null;
     populateUserHeader(cachedUser);
     renderCards();
     syncSidebarOffset();
 
+    if (window.kbAuth?.refreshUser) {
+      window.kbAuth.refreshUser().then((freshUser) => {
+        if (!freshUser) return;
+        window.kbCurrentUser = freshUser;
+        populateUserHeader(freshUser);
+        renderEmergencyContacts(freshUser);
+      });
+    }
+
     if (portal.dataset.ready === "1") return;
     portal.dataset.ready = "1";
+
+    window.addEventListener("kb:profile-updated", (e) => {
+      const updated = e.detail || window.kbCurrentUser || null;
+      window.kbCurrentUser = updated;
+      populateUserHeader(updated);
+      renderEmergencyContacts(updated);
+    });
 
     document.querySelectorAll("[data-view-all]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -700,7 +847,7 @@
 
     $("res-action-profile")?.addEventListener("click", () => {
       setDrawerOpen(false);
-      showToast("Profile & Digital Resident ID coming next.");
+      openResidentProfileModal();
     });
     $("res-action-requests")?.addEventListener("click", () => {
       setDrawerOpen(false);
@@ -718,6 +865,7 @@
     $("res-logout-btn")?.addEventListener("click", () => {
       setDrawerOpen(false);
       syncScrollLock(false);
+      window.kbCurrentUser = null;
       document.body.classList.remove("residents-active-mode");
       if (window.kbAuth?.logout) {
         window.kbAuth.logout("auth/login");
