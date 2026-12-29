@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KaBarangay — Ulat Purok (Incident Reports)</title>
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    crossorigin=""
+  />
+  <link rel="stylesheet" href="./report.css" />
+</head>
+<body>
+  <div class="rep-portal" id="rep-portal">
+    <header class="rep-header">
+      <div class="rep-header-inner">
+        <div class="rep-brand-cluster">
+          <div class="rep-logos">
+            <a href="#residents" id="rep-logo-home-link" class="rep-logo-link" title="KaBarangay Home" aria-label="KaBarangay Home">
+              <img
+                src="../../shared/assets/KaBarangay Logo.png"
+                alt="KaBarangay Logo"
+                class="rep-logo-img rep-logo-kb"
+                onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';"
+              />
+              <span class="rep-logo-fallback" aria-hidden="true">KB</span>
+            </a>
+
+            <div class="rep-logo-slot" title="Bagong Pilipinas">
+              <img
+                src="../../shared/assets/Bagong_Pilipinas_Logo.svg"
+                alt="Bagong Pilipinas Logo"
+                class="rep-logo-img rep-logo-bp"
+                onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';"
+              />
+              <span class="rep-logo-fallback" aria-hidden="true">BP</span>
+            </div>
+
+            <span class="rep-logo-divider" aria-hidden="true"></span>
+
+            <div class="rep-brgy-seal-wrap" title="Barangay Seal Placeholder">
+              <img
+                id="rep-barangay-logo"
+                alt="Barangay Seal"
+                class="rep-logo-img rep-logo-brgy"
+                hidden
+              />
+              <span id="rep-barangay-logo-fallback" class="rep-logo-fallback rep-logo-brgy-fallback" aria-hidden="true">
+                BRGY
+              </span>
+            </div>
+          </div>
+
+          <div class="rep-brand-copy">
+            <p class="rep-brand-name">KaBarangay</p>
+            <p class="rep-brand-tagline">Resident Portal · Ulat Purok (Incident Reports)</p>
+          </div>
+        </div>
+
+        <div class="rep-header-right">
+          <div class="rep-user-chip">
+            <p class="rep-user-greet">
+              <span id="rep-greeting-time">Magandang araw</span>,
+              <strong id="rep-user-name">Resident!</strong>
+              <span aria-hidden="true">👋</span>
+            </p>
+            <p class="rep-user-meta" id="rep-user-meta">(Loading profile...)</p>
+          </div>
+
+          <div class="rep-avatar" id="rep-user-avatar" aria-hidden="true">
+            <img id="rep-user-avatar-img" alt="User avatar" hidden />
+            <span id="rep-user-avatar-initials">KB</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <nav class="rep-subnav" aria-label="Incident reports navigation">
+      <div class="rep-subnav-inner">
+        <div class="rep-breadcrumb-row">
+          <div class="rep-breadcrumb">
+            <a href="#residents" id="rep-back-home-link" class="rep-back-link">Home</a>
+            <span class="rep-crumb-sep" aria-hidden="true">&rsaquo;</span>
+            <span class="rep-crumb-current">Ulat Purok (Incident Reports)</span>
+          </div>
+        </div>
+
+        <div class="rep-subnav-bar">
+          <div class="rep-tabs-row" role="tablist">
+            <button type="button" class="rep-tab-btn is-active" role="tab" data-rep-tab="mine">
+              <span aria-hidden="true">📍</span> My Reports (<span id="rep-mine-count">0</span>)
+            </button>
+            <button type="button" class="rep-tab-btn" role="tab" data-rep-tab="public">
+              <span aria-hidden="true">📢</span> Public Barangay Updates
+            </button>
+            <button type="button" class="rep-tab-btn" role="tab" data-rep-tab="map">
+              <span aria-hidden="true">🗺️</span> Live Patrol Map
+            </button>
+          </div>
+
+          <button type="button" class="rep-primary-btn" id="rep-open-modal-btn">
+            + Report an Incident
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <main class="rep-main">
+      <div class="rep-alert-banner" role="alert">
+        <span aria-hidden="true">🚨</span>
+        <p>
+          <strong>PAALALA:</strong> Para sa life-threatening emergencies (sunog, krimen, medical emergency), tumawag agad sa <strong>911 / Barangay Hotline</strong>. Ang Ulat Purok ay may max <strong>3 open reports</strong> per resident upang maiwasan ang spam.
+        </p>
+      </div>
+
+      <section class="rep-kpi-grid" aria-label="Incident report summary metrics">
+        <button type="button" class="rep-kpi-card" data-rep-tab-jump="mine">
+          <span class="rep-kpi-icon kpi-amber" aria-hidden="true">📝</span>
+          <div class="rep-kpi-copy">
+            <p class="rep-kpi-value" id="rep-kpi-open">0 Active / Open</p>
+            <p class="rep-kpi-sub">Max 3 open reports allowed</p>
+          </div>
+        </button>
+
+        <button type="button" class="rep-kpi-card" data-rep-tab-jump="mine">
+          <span class="rep-kpi-icon kpi-navy" aria-hidden="true">🚓</span>
+          <div class="rep-kpi-copy">
+            <p class="rep-kpi-value" id="rep-kpi-progress">0 In Progress / Dispatched</p>
+            <p class="rep-kpi-sub">Assigned to Barangay Team</p>
+          </div>
+        </button>
+
+        <button type="button" class="rep-kpi-card" data-rep-tab-jump="mine">
+          <span class="rep-kpi-icon kpi-emerald" aria-hidden="true">✅</span>
+          <div class="rep-kpi-copy">
+            <p class="rep-kpi-value" id="rep-kpi-resolved">0 Resolved / Closed</p>
+            <p class="rep-kpi-sub">With Before &amp; After proof</p>
+          </div>
+        </button>
+      </section>
+
+      <div class="rep-split">
+        <div class="rep-primary">
+          <div id="rep-panel-mine" class="rep-tab-panel">
+            <section class="rep-active-card" id="rep-active-card" aria-label="Active incident report tracker" hidden>
+              <div class="rep-active-main">
+                <div class="rep-active-head">
+                  <div>
+                    <div class="rep-active-badges">
+                      <span class="rep-cat-pill" id="rep-active-cat">Infrastructure &amp; Roads</span>
+                      <span class="rep-urgency-pill" id="rep-active-urgency">Medium</span>
+                      <span class="rep-anon-pill" id="rep-active-anon" hidden>Anonymous</span>
+                    </div>
+                    <h2 id="rep-active-title">Active Report: Sirang Streetlight sa Purok 3</h2>
+                    <p class="rep-active-ref" id="rep-active-ref">
+                      Ref: <strong>INC-2026-0412</strong> · Purok 3 · Submitted: Dec 29, 2026
+                    </p>
+                  </div>
+                  <span class="rep-status-pill" id="rep-active-badge">● IN PROGRESS</span>
+                </div>
+
+                <p class="rep-active-landmark" id="rep-active-landmark">Landmark: Near Tindahan ni Aling Nena</p>
+
+                <div class="rep-autoconfirm-box" id="rep-autoconfirm-box" hidden>
+                  <div>
+                    <strong>Action Completed — Please Verify!</strong>
+                    <p id="rep-autoconfirm-text">Auto-confirms in 48 hours if no response. Maaari mo itong i-confirm o i-reopen.</p>
+                  </div>
+                  <div class="rep-autoconfirm-actions">
+                    <button type="button" class="rep-primary-btn rep-btn-sm" id="rep-open-proof-btn">
+                      Compare Before / After
+                    </button>
+                  </div>
+                </div>
+
+                <p class="rep-tracker-caption">Live tracker</p>
+                <ol class="rep-stepper" id="rep-stepper"></ol>
+
+                <div class="rep-active-switcher" id="rep-active-switcher" hidden></div>
+              </div>
+
+              <aside class="rep-evidence-pass" aria-label="Submitted evidence photo">
+                <p class="rep-evidence-label">EVIDENCE PHOTO</p>
+                <div class="rep-evidence-frame" id="rep-active-photo-box">
+                  <img id="rep-active-photo" alt="Incident evidence" hidden />
+                  <span id="rep-active-photo-placeholder">No Photo</span>
+                </div>
+                <p class="rep-evidence-ref"><strong id="rep-evidence-ref">INC-2026-0412</strong></p>
+                <p class="rep-evidence-unit" id="rep-evidence-unit">Assigned: Brgy. Engineering</p>
+                <button type="button" class="rep-secondary-btn rep-btn-full" id="rep-share-gc-btn">
+                  Copy for Purok GC
+                </button>
+                <button type="button" class="rep-cancel-btn" id="rep-cancel-active-btn" hidden>
+                  Cancel Report
+                </button>
+              </aside>
+            </section>
+
+            <section class="rep-section">
+              <div class="rep-section-head">
+                <h2>Quick Report Categories</h2>
+                <span class="rep-count-label">5 categories</span>
+              </div>
+              <div class="rep-cat-grid" id="rep-cat-grid"></div>
+            </section>
+          </div>
+
+          <div id="rep-panel-public" class="rep-tab-panel" hidden>
+            <section class="rep-scorecard">
+              <div class="rep-score-item">
+                <span class="rep-score-val" id="rep-score-resolved">18</span>
+                <span class="rep-score-lbl">Resolved this Month</span>
+              </div>
+              <div class="rep-score-item">
+                <span class="rep-score-val">6.4 hrs</span>
+                <span class="rep-score-lbl">Avg. Response Time</span>
+              </div>
+              <div class="rep-score-item">
+                <span class="rep-score-val">Streetlights</span>
+                <span class="rep-score-lbl">Top Fixed Category</span>
+              </div>
+            </section>
+
+            <section class="rep-section">
+              <div class="rep-filter-bar">
+                <h2>Public Barangay Updates</h2>
+                <div class="rep-filter-controls">
+                  <select id="rep-public-purok-filter" aria-label="Filter by Purok">
+                    <option value="">All Puroks</option>
+                    <option value="Purok 1">Purok 1</option>
+                    <option value="Purok 2">Purok 2</option>
+                    <option value="Purok 3">Purok 3</option>
+                    <option value="Purok 4">Purok 4</option>
+                    <option value="Purok 5">Purok 5</option>
+                  </select>
+                  <select id="rep-public-cat-filter" aria-label="Filter by Category">
+                    <option value="">All Categories</option>
+                    <option value="infrastructure">Infrastructure &amp; Roads</option>
+                    <option value="peace">Peace &amp; Order / Safety</option>
+                    <option value="cleanliness">Cleanliness &amp; Environment</option>
+                    <option value="hazard">Public Hazard / Emergency</option>
+                    <option value="health">Stray Animals / Health</option>
+                  </select>
+                </div>
+              </div>
+              <p class="rep-public-note">
+                Non-anonymous community issues only (no full names or mobile numbers shown). Pindutin ang <strong>+1 Confirm</strong> kung nakikita mo rin ang issue upang maiwasan ang duplicate reports.
+              </p>
+              <div class="rep-public-list" id="rep-public-list"></div>
+            </section>
+          </div>
+
+          <div id="rep-panel-map" class="rep-tab-panel" hidden>
+            <section class="rep-map-card">
+              <div class="rep-section-head">
+                <div>
+                  <h2>Live Patrol &amp; On-Duty Officials Map</h2>
+                  <p class="rep-map-sub">On-duty units only · Updated every 15s (demo GPS simulation)</p>
+                </div>
+                <button type="button" class="rep-secondary-btn rep-btn-sm" id="rep-refresh-map-btn">
+                  ↻ Refresh Pins
+                </button>
+              </div>
+
+              <div class="rep-map-legend">
+                <span><i class="dot-tanod"></i> Tanod / Patrol</span>
+                <span><i class="dot-kagawad"></i> Kagawad on Duty</span>
+                <span><i class="dot-kapitan"></i> Kapitan</span>
+                <span><i class="dot-incident"></i> Public Incident</span>
+              </div>
+
+              <div id="rep-leaflet-map" class="rep-leaflet-map" aria-label="Live Barangay Patrol Map"></div>
+
+              <div class="rep-nearest-wrap">
+                <h3>Nearest On-Duty Units</h3>
+                <div class="rep-nearest-list" id="rep-nearest-list"></div>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <aside class="rep-rail">
+          <section class="rep-rail-card">
+            <h2>Emergency Hotlines</h2>
+            <ul class="rep-hotline-list">
+              <li>
+                <div><strong>Barangay Hall / Desk</strong><small>24/7 Tanod &amp; Dispatch</small></div>
+                <a href="tel:0495620000" class="rep-hotline-btn">Call</a>
+              </li>
+              <li>
+                <div><strong>PNP / Police</strong><small>Emergency Response</small></div>
+                <a href="tel:911" class="rep-hotline-btn">911</a>
+              </li>
+              <li>
+                <div><strong>BFP / Fire Station</strong><small>Fire &amp; Rescue</small></div>
+                <a href="tel:117" class="rep-hotline-btn">117</a>
+              </li>
+              <li>
+                <div><strong>Barangay Health Center</strong><small>Medical / Ambulance</small></div>
+                <a href="tel:09170001234" class="rep-hotline-btn">Call</a>
+              </li>
+            </ul>
+          </section>
+
+          <section class="rep-rail-card">
+            <div class="rep-rail-head">
+              <h2>Past Reports History</h2>
+              <span class="rep-count-label" id="rep-history-count">0</span>
+            </div>
+            <div class="rep-history-list" id="rep-rail-history"></div>
+          </section>
+        </aside>
+      </div>
+    </main>
+
+    <div class="rep-modal-backdrop" id="rep-modal-backdrop" hidden>
+      <div class="rep-modal rep-modal-wide" role="dialog" aria-modal="true" aria-labelledby="rep-modal-title">
+        <div class="rep-modal-head">
+          <div>
+            <h2 id="rep-modal-title">Report an Incident (Ulat Purok)</h2>
+            <p>Submit details and 1–3 evidence photos. Max 3 active reports per resident.</p>
+          </div>
+          <button type="button" class="rep-modal-close" id="rep-modal-close" aria-label="Close report form">×</button>
+        </div>
+
+        <form class="rep-form" id="rep-report-form">
+          <div class="rep-form-grid">
+            <label class="rep-field">
+              <span>Category *</span>
+              <select id="rep-cat-select" required></select>
+            </label>
+            <label class="rep-field">
+              <span>Urgency Level *</span>
+              <select id="rep-urgency-select" required>
+                <option value="Low">Low (Minor / Non-urgent)</option>
+                <option value="Medium" selected>Medium (Standard)</option>
+                <option value="High">High / Urgent (Hazard / Safety)</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="rep-hazard-note" id="rep-hazard-note" hidden>
+            🚨 <strong>Emergency Notice:</strong> Kung life-threatening ito (sunog, krimen, aksidente), tumawag agad sa <strong>911</strong> o Barangay Hotline bago mag-submit.
+          </div>
+
+          <div class="rep-quicktags-wrap">
+            <span class="rep-quicktags-label">One-Tap Quick Tags:</span>
+            <div class="rep-quicktags" id="rep-quicktags"></div>
+          </div>
+
+          <div class="rep-form-grid">
+            <label class="rep-field">
+              <span>Issue Title *</span>
+              <input type="text" id="rep-title-input" placeholder="e.g., Sirang Streetlight sa Purok 3" required />
+            </label>
+            <label class="rep-field">
+              <span>Date &amp; Time Observed</span>
+              <input type="datetime-local" id="rep-observed-input" />
+            </label>
+          </div>
+
+          <div class="rep-form-grid">
+            <label class="rep-field">
+              <span>Purok *</span>
+              <select id="rep-purok-select" required>
+                <option value="Purok 1">Purok 1</option>
+                <option value="Purok 2">Purok 2</option>
+                <option value="Purok 3" selected>Purok 3</option>
+                <option value="Purok 4">Purok 4</option>
+                <option value="Purok 5">Purok 5</option>
+              </select>
+            </label>
+            <label class="rep-field">
+              <span>Specific Landmark / Street *</span>
+              <input type="text" id="rep-landmark-input" placeholder="e.g., Tapat ng Basketball Court / Near Sari-Sari Store" required />
+            </label>
+          </div>
+
+          <div class="rep-gps-row">
+            <button type="button" class="rep-secondary-btn rep-btn-sm" id="rep-gps-btn">
+              📍 Use My Current Location
+            </button>
+            <span class="rep-gps-status" id="rep-gps-status">Optional: attach exact GPS coordinates</span>
+          </div>
+
+          <div class="rep-dup-alert" id="rep-dup-alert" hidden>
+            <p id="rep-dup-text">May nakitang katulad na open report sa Purok na ito.</p>
+            <button type="button" class="rep-secondary-btn rep-btn-sm" id="rep-dup-confirm-btn">
+              +1 Confirm Existing Instead
+            </button>
+          </div>
+
+          <label class="rep-field">
+            <div class="rep-field-head">
+              <span>Description *</span>
+              <button type="button" class="rep-voice-btn" id="rep-voice-btn" title="Voice-to-Text">
+                🎤 Dictate
+              </button>
+            </div>
+            <textarea id="rep-desc-input" rows="3" placeholder="Ilagay ang maikling detalye ng nangyari o sitwasyon..." required></textarea>
+          </label>
+
+          <label class="rep-field">
+            <span>Evidence Photos (1–3 photos)</span>
+            <input type="file" id="rep-photos-input" accept="image/*" multiple />
+            <small class="rep-hint">Tip: Kung mahina ang signal, puwede kang mag-save muna locally bago i-submit.</small>
+          </label>
+          <div class="rep-photo-previews" id="rep-photo-previews"></div>
+
+          <div class="rep-form-grid">
+            <label class="rep-field">
+              <span>Reporter Name (Auto-filled)</span>
+              <input type="text" id="rep-name-input" />
+            </label>
+            <label class="rep-field">
+              <span>Mobile Number (For SMS Alerts)</span>
+              <input type="tel" id="rep-mobile-input" placeholder="+63 912 345 6789" />
+            </label>
+          </div>
+
+          <label class="rep-checkbox-row">
+            <input type="checkbox" id="rep-anon-check" />
+            <span><strong>Report Anonymously</strong> — hindi ipapakita ang pangalan sa Public Barangay Updates (makakatanggap ka pa rin ng updates via Ref ID/SMS).</span>
+          </label>
+
+          <div class="rep-modal-actions">
+            <button type="button" class="rep-secondary-btn" id="rep-save-draft-btn">Save Draft</button>
+            <button type="submit" class="rep-primary-btn" id="rep-submit-btn">Submit Report →</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="rep-modal-backdrop" id="rep-proof-modal-backdrop" hidden>
+      <div class="rep-modal" role="dialog" aria-modal="true" aria-labelledby="rep-proof-modal-title">
+        <div class="rep-modal-head">
+          <div>
+            <h2 id="rep-proof-modal-title">Before &amp; After Verification</h2>
+            <p id="rep-proof-modal-sub">Suriin ang proof bago i-confirm o i-reopen ang report.</p>
+          </div>
+          <button type="button" class="rep-modal-close" id="rep-proof-modal-close" aria-label="Close proof modal">×</button>
+        </div>
+
+        <div class="rep-proof-grid">
+          <div class="rep-proof-card">
+            <span class="rep-proof-tag">BEFORE (Submitted)</span>
+            <img id="rep-proof-before-img" alt="Before photo" />
+          </div>
+          <div class="rep-proof-card">
+            <span class="rep-proof-tag tag-after">AFTER (Resolution Proof)</span>
+            <img id="rep-proof-after-img" alt="After photo" />
+          </div>
+        </div>
+
+        <p class="rep-proof-note" id="rep-proof-note"></p>
+
+        <div class="rep-rating-box">
+          <span>Rate response (optional):</span>
+          <div class="rep-stars" id="rep-stars">
+            <button type="button" data-star="1">★</button>
+            <button type="button" data-star="2">★</button>
+            <button type="button" data-star="3">★</button>
+            <button type="button" data-star="4">★</button>
+            <button type="button" data-star="5">★</button>
+          </div>
+        </div>
+
+        <div class="rep-modal-actions">
+          <button type="button" class="rep-cancel-btn" id="rep-reopen-btn">Re-open Issue</button>
+          <button type="button" class="rep-primary-btn" id="rep-confirm-fixed-btn">Confirm Fixed &amp; Close</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="rep-modal-backdrop" id="rep-cancel-modal-backdrop" hidden>
+      <div class="rep-modal rep-modal-sm" role="dialog" aria-modal="true" aria-labelledby="rep-cancel-title">
+        <div class="rep-modal-head">
+          <div>
+            <h2 id="rep-cancel-title">Cancel Incident Report?</h2>
+            <p>Mananatili pa rin ito sa Past Reports History bilang Cancelled.</p>
+          </div>
+          <button type="button" class="rep-modal-close" id="rep-cancel-close" aria-label="Close cancel modal">×</button>
+        </div>
+        <form id="rep-cancel-form" class="rep-form">
+          <p class="rep-cancel-target" id="rep-cancel-target"></p>
+          <label class="rep-field">
+            <span>Reason for Cancellation *</span>
+            <select id="rep-cancel-reason" required>
+              <option value="">Select a reason...</option>
+              <option value="Issue already resolved">Issue already resolved</option>
+              <option value="Duplicate report">Duplicate report</option>
+              <option value="Wrong location / details submitted">Wrong location / details submitted</option>
+              <option value="Submitted by mistake">Submitted by mistake</option>
+            </select>
+          </label>
+          <div class="rep-modal-actions">
+            <button type="button" class="rep-secondary-btn" id="rep-cancel-dismiss">Keep Report</button>
+            <button type="submit" class="rep-danger-btn">Confirm Cancel</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="rep-toast" id="rep-toast" role="status" aria-live="polite" hidden></div>
+  </div>
+
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    crossorigin=""
+  ></script>
+  <script src="../../shared/auth.js"></script>
+  <script src="./report.js"></script>
+</body>
+</html>

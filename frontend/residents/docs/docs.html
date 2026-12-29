@@ -57,13 +57,16 @@
           <div class="docs-user-chip">
             <p class="docs-user-greet">
               <span id="docs-greeting-time">Magandang araw</span>,
-              <strong id="docs-user-name">Juan Dela Cruz!</strong>
+              <strong id="docs-user-name">Resident!</strong>
               <span aria-hidden="true">👋</span>
             </p>
-            <p class="docs-user-meta" id="docs-user-meta">(Purok 3 · Verified)</p>
+            <p class="docs-user-meta" id="docs-user-meta">(Loading profile...)</p>
           </div>
 
-          <div class="docs-avatar" id="docs-user-avatar" aria-hidden="true">JD</div>
+          <div class="docs-avatar" id="docs-user-avatar" aria-hidden="true">
+            <img id="docs-user-avatar-img" alt="User avatar" hidden />
+            <span id="docs-user-avatar-initials">KB</span>
+          </div>
         </div>
       </div>
     </header>
@@ -81,7 +84,7 @@
         <div class="docs-subnav-bar">
           <div class="docs-tabs-row" role="tablist">
             <button type="button" class="docs-tab-btn" role="tab" data-docs-tab="history">
-              <span aria-hidden="true">📋</span> Request History (5)
+              <span aria-hidden="true">📋</span> Request History (<span id="docs-history-count">5</span>)
             </button>
             <button type="button" class="docs-tab-btn is-active" role="tab" data-docs-tab="catalog">
               <span aria-hidden="true">⚡</span> Request New Document (Active)
@@ -110,40 +113,40 @@
       </div>
 
       <section class="docs-kpi-grid" aria-label="Request summary metrics">
-        <article class="docs-kpi-card">
+        <button type="button" class="docs-kpi-card" id="docs-kpi-ready-btn" data-status-filter="ready">
           <span class="docs-kpi-icon kpi-emerald" aria-hidden="true">📅</span>
-          <div>
+          <div class="docs-kpi-copy">
             <p class="docs-kpi-value" id="docs-kpi-ready">1 Ready for Pickup</p>
             <p class="docs-kpi-sub">At Window 1 · Claim Pass Ready</p>
           </div>
-        </article>
+        </button>
 
-        <article class="docs-kpi-card">
+        <button type="button" class="docs-kpi-card" id="docs-kpi-process-btn" data-status-filter="process">
           <span class="docs-kpi-icon kpi-gold" aria-hidden="true">⏱️</span>
-          <div>
+          <div class="docs-kpi-copy">
             <p class="docs-kpi-value" id="docs-kpi-process">1 In Process</p>
             <p class="docs-kpi-sub">Reviewing requirements</p>
           </div>
-        </article>
+        </button>
 
-        <article class="docs-kpi-card">
+        <button type="button" class="docs-kpi-card" id="docs-kpi-released-btn" data-status-filter="released">
           <span class="docs-kpi-icon kpi-navy" aria-hidden="true">✅</span>
-          <div>
+          <div class="docs-kpi-copy">
             <p class="docs-kpi-value" id="docs-kpi-released">4 Completed / Released</p>
             <p class="docs-kpi-sub">Past requests</p>
           </div>
-        </article>
+        </button>
       </section>
 
       <div class="docs-split">
         <div class="docs-primary">
-          <section class="docs-active-card" aria-label="Active document request status">
+          <section class="docs-active-card" id="docs-active-card" aria-label="Active document request status" hidden>
             <div class="docs-active-main">
               <div class="docs-active-head">
                 <div>
                   <h2 id="docs-active-title">Active Request: Request for Barangay Clearance</h2>
                   <p class="docs-active-ref" id="docs-active-ref">
-                    Ref: REQ-2026-0842 · Submitted: Dec 24, 2026 · Target Release: Today, Dec 27, 2026
+                    Ref: <strong>REQ-2026-0842</strong> · Submitted: Dec 24, 2026 · Target Release: Today, Dec 27, 2026
                   </p>
                 </div>
                 <span class="docs-status-pill" id="docs-active-badge">● READY FOR PICKUP AT WINDOW 1</span>
@@ -177,14 +180,20 @@
                   <small>Pending</small>
                 </li>
               </ol>
+
+              <div class="docs-active-switcher" id="docs-active-switcher" hidden></div>
             </div>
 
             <aside class="docs-claim-pass" aria-label="Window 1 claim pass">
               <p class="docs-claim-label">CLAIM PASS</p>
               <div class="docs-qr-box" id="docs-qr-box" aria-label="Claim QR code"></div>
+              <p class="docs-claim-ref"><strong id="docs-claim-ref">REQ-2026-0842</strong></p>
               <p class="docs-claim-fee" id="docs-claim-fee">Window 1 · Fee: ₱50.00 OTC Cash</p>
               <button type="button" class="docs-claim-btn" id="docs-download-pass-btn">
-                ↓ Download Claim Pass (PDF)
+                ↓ Download QR Pass (PNG)
+              </button>
+              <button type="button" class="docs-cancel-btn" id="docs-cancel-active-btn">
+                Cancel Request
               </button>
             </aside>
           </section>
@@ -220,14 +229,9 @@
         </div>
 
         <aside class="docs-rail">
-          <section class="docs-rail-card">
+          <section class="docs-rail-card" id="docs-requirements-card" hidden>
             <h2>Requirements Check &amp; Window 1 Guide</h2>
-            <ul class="docs-checklist">
-              <li><span class="docs-check-mark">✓</span> 1 Valid Government ID</li>
-              <li><span class="docs-check-mark">✓</span> Claim QR Code (on phone or printed)</li>
-              <li><span class="docs-check-mark">▢</span> ₱50.00 Exact Cash (OTC Window 1)</li>
-              <li><span class="docs-check-mark">📅</span> Schedule: Mon–Fri, 8:00 AM – 5:00 PM</li>
-            </ul>
+            <div id="docs-requirements-groups" class="docs-req-groups"></div>
           </section>
 
           <section class="docs-rail-card">
@@ -239,6 +243,59 @@
         </aside>
       </div>
     </main>
+
+    <div class="docs-modal-backdrop" id="docs-cancel-modal-backdrop" hidden>
+      <div class="docs-modal docs-cancel-modal" role="dialog" aria-modal="true" aria-labelledby="docs-cancel-modal-title">
+        <div class="docs-modal-head">
+          <div>
+            <h2 id="docs-cancel-modal-title">Cancel Document Request?</h2>
+            <p id="docs-cancel-modal-subtitle">Mananatili pa rin ito sa Request History bilang Cancelled.</p>
+          </div>
+          <button type="button" class="docs-modal-close" id="docs-cancel-modal-close" aria-label="Close cancel modal">×</button>
+        </div>
+
+        <form id="docs-cancel-form" class="docs-cancel-modal-body">
+          <p class="docs-cancel-target" id="docs-cancel-target-text">
+            Request: <strong>REQ-2026-XXXX</strong>
+          </p>
+
+          <label class="docs-field">
+            <span>Reason for Cancellation *</span>
+            <select id="docs-cancel-reason-select" required>
+              <option value="">Select a reason...</option>
+              <option value="Wrong information submitted">Wrong information submitted</option>
+              <option value="No longer needed">No longer needed</option>
+              <option value="Duplicate request">Duplicate request</option>
+              <option value="Wrong document type selected">Wrong document type selected</option>
+              <option value="Other">Other (please specify)</option>
+            </select>
+          </label>
+
+          <label class="docs-field" id="docs-cancel-other-wrap" hidden>
+            <span>Specify Reason *</span>
+            <textarea id="docs-cancel-reason-text" rows="3" placeholder="Ilagay ang dahilan ng pag-cancel..."></textarea>
+          </label>
+
+          <div class="docs-cancel-modal-actions">
+            <button type="button" class="docs-secondary-btn" id="docs-cancel-dismiss-btn">Keep Request</button>
+            <button type="submit" class="docs-danger-btn" id="docs-cancel-confirm-btn">Confirm Cancel</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="docs-modal-backdrop" id="docs-status-modal-backdrop" hidden>
+      <div class="docs-modal docs-status-modal" role="dialog" aria-modal="true" aria-labelledby="docs-status-modal-title">
+        <div class="docs-modal-head">
+          <div>
+            <h2 id="docs-status-modal-title">Requests</h2>
+            <p id="docs-status-modal-subtitle">Select a request to view in Live Tracker or download its QR Pass.</p>
+          </div>
+          <button type="button" class="docs-modal-close" id="docs-status-modal-close" aria-label="Close status modal">×</button>
+        </div>
+        <div class="docs-status-modal-body" id="docs-status-modal-body"></div>
+      </div>
+    </div>
 
     <div class="docs-modal-backdrop" id="docs-modal-backdrop" hidden>
       <div class="docs-modal docs-modal-wide" role="dialog" aria-modal="true" aria-labelledby="docs-modal-title">
@@ -299,7 +356,7 @@
                   <input type="date" id="docs-dob-input" />
                 </label>
                 <label class="docs-field">
-                  <span>Gender</span>
+                  <span>Sex / Gender</span>
                   <select id="docs-gender-input">
                     <option value="Male">Male</option>
                     <option value="Female">Female</option>
@@ -358,7 +415,7 @@
                   <input type="text" id="docs-ctc-middle" placeholder="Mercado" />
                 </label>
                 <label class="docs-field">
-                  <span>TIN (If Any)</span>
+                  <span>TIN (Optional)</span>
                   <input type="text" id="docs-ctc-tin" placeholder="000-000-000" />
                 </label>
               </div>
@@ -462,17 +519,41 @@
                   <input type="number" id="docs-months-input" min="0" max="11" value="0" />
                 </label>
               </div>
+              <div class="docs-form-grid">
+                <label class="docs-field">
+                  <span>Residency Status</span>
+                  <select id="docs-residency-status">
+                    <option value="Homeowner">Homeowner</option>
+                    <option value="Renter / Tenant">Renter / Tenant</option>
+                    <option value="Living with Relatives">Living with Relatives</option>
+                  </select>
+                </label>
+                <label class="docs-field">
+                  <span>Landlord / Household Head (If Renting)</span>
+                  <input type="text" id="docs-residency-landlord" placeholder="Leave blank if homeowner" />
+                </label>
+              </div>
             </div>
 
             <div class="docs-extra-group" id="docs-indigency-extra" hidden>
               <div class="docs-form-grid">
                 <label class="docs-field">
-                  <span>Beneficiary Name</span>
+                  <span>Beneficiary Name (If Different)</span>
                   <input type="text" id="docs-beneficiary-input" placeholder="Leave blank if Self" />
                 </label>
                 <label class="docs-field">
+                  <span>Relationship to Beneficiary</span>
+                  <input type="text" id="docs-beneficiary-rel" placeholder="e.g., Self, Parent, Spouse" />
+                </label>
+              </div>
+              <div class="docs-form-grid">
+                <label class="docs-field">
+                  <span>Target Agency / Hospital / School</span>
+                  <input type="text" id="docs-indigency-agency" placeholder="e.g., DSWD, PCSO, Malasakit Center" />
+                </label>
+                <label class="docs-field">
                   <span>Brief Reason / Notes</span>
-                  <input type="text" id="docs-notes-input" placeholder="e.g., College scholarship application" />
+                  <input type="text" id="docs-notes-input" placeholder="e.g., College scholarship / medical aid" />
                 </label>
               </div>
             </div>
@@ -493,6 +574,10 @@
                   <input type="text" id="docs-school-input" placeholder="e.g., Pamantasan ng Lungsod ng San Pablo" />
                 </label>
               </div>
+              <label class="docs-field">
+                <span>Year Graduated / Last SY Attended</span>
+                <input type="text" id="docs-jobseeker-year" placeholder="e.g., 2025 or SY 2024–2025" />
+              </label>
             </div>
 
             <div class="docs-extra-group" id="docs-permit-extra" hidden>
@@ -520,6 +605,38 @@
                 </label>
               </div>
             </div>
+
+            <section class="docs-upload-section" aria-label="Required document uploads">
+              <p class="docs-upload-section-title">Required Uploads</p>
+              <div class="docs-form-grid">
+                <label class="docs-field docs-upload-field">
+                  <span>Valid ID (Front) *</span>
+                  <input type="file" id="docs-id-front-input" accept="image/*,.pdf" required />
+                  <small class="docs-upload-hint" id="docs-id-front-name">No file chosen</small>
+                </label>
+                <label class="docs-field docs-upload-field">
+                  <span>Valid ID (Back) *</span>
+                  <input type="file" id="docs-id-back-input" accept="image/*,.pdf" required />
+                  <small class="docs-upload-hint" id="docs-id-back-name">No file chosen</small>
+                </label>
+              </div>
+
+              <div class="docs-extra-group" id="docs-upload-id-photo" hidden>
+                <label class="docs-field docs-upload-field">
+                  <span>1x1 or 2x2 ID Picture (White Background) *</span>
+                  <input type="file" id="docs-photo-input" accept="image/*" />
+                  <small class="docs-upload-hint" id="docs-photo-name">White background required for Barangay ID</small>
+                </label>
+              </div>
+
+              <div class="docs-extra-group" id="docs-upload-supporting" hidden>
+                <label class="docs-field docs-upload-field">
+                  <span id="docs-supporting-label">Supporting Document *</span>
+                  <input type="file" id="docs-supporting-input" accept="image/*,.pdf" />
+                  <small class="docs-upload-hint" id="docs-supporting-name">No file chosen</small>
+                </label>
+              </div>
+            </section>
 
             <label class="docs-checkbox-row">
               <input type="checkbox" id="docs-sms-alert" checked />
@@ -631,12 +748,20 @@
                 <span class="docs-id-tag">PREVIEW ONLY</span>
               </div>
               <div class="docs-id-card-grid">
-                <div class="docs-id-photo-slot">1x1 PHOTO<br />(AT WINDOW 1)</div>
+                <div class="docs-id-photo-slot" id="docs-id-photo-slot">
+                  <img
+                    id="docs-id-prev-photo-img"
+                    alt="ID Photo Preview"
+                    hidden
+                    style="width: 100%; height: 100%; object-fit: cover; border-radius: inherit;"
+                  />
+                  <span id="docs-id-prev-photo-placeholder">1x1 / 2x2 PHOTO<br />(WHITE BG)</span>
+                </div>
                 <div class="docs-id-details">
-                  <p class="docs-id-name" id="docs-id-prev-name">JUAN M. DELA CRUZ</p>
-                  <p id="docs-id-prev-addr">Purok 3, Barangay San Jose</p>
+                  <p class="docs-id-name" id="docs-id-prev-name">RESIDENT NAME</p>
+                  <p id="docs-id-prev-addr">Purok, Barangay, San Pablo City</p>
                   <p id="docs-id-prev-meta">Blood: O+ · Civil: Single</p>
-                  <p id="docs-id-prev-emer">Emergency: Maria M. Dela Cruz</p>
+                  <p id="docs-id-prev-emer">Emergency: N/A</p>
                 </div>
               </div>
               <div class="docs-id-card-foot">
@@ -670,7 +795,7 @@
                   </div>
                   <div class="docs-ctc-cell docs-ctc-date">
                     <span class="docs-ctc-lbl">DATE ISSUED</span>
-                    <strong id="docs-ctc-sheet-date">12-27-26</strong>
+                    <strong id="docs-ctc-sheet-date">12-29-26</strong>
                   </div>
                   <div class="docs-ctc-cell docs-ctc-copy">
                     <strong>TAXPAYER’S DRAFT</strong>
@@ -680,7 +805,7 @@
                 <div class="docs-ctc-name-row">
                   <div class="docs-ctc-cell docs-ctc-name-main">
                     <span class="docs-ctc-lbl">NAME (SURNAME) &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; (FIRST) &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; (MIDDLE)</span>
-                    <strong id="docs-ctc-sheet-name">DELA CRUZ, JUAN MERCADO</strong>
+                    <strong id="docs-ctc-sheet-name">RESIDENT NAME</strong>
                   </div>
                   <div class="docs-ctc-cell docs-ctc-tin-box">
                     <span class="docs-ctc-lbl">TIN (If Any)</span>
@@ -691,7 +816,7 @@
                 <div class="docs-ctc-addr-row">
                   <div class="docs-ctc-cell docs-ctc-addr-main">
                     <span class="docs-ctc-lbl">ADDRESS</span>
-                    <strong id="docs-ctc-sheet-addr">BARANGAY SAN JOSE, SAN PABLO CITY, LAGUNA</strong>
+                    <strong id="docs-ctc-sheet-addr">SAN PABLO CITY, LAGUNA</strong>
                   </div>
                   <div class="docs-ctc-cell docs-ctc-sex-box">
                     <span class="docs-ctc-lbl">SEX</span>
@@ -810,6 +935,8 @@
 
     <div class="docs-toast" id="docs-toast" role="status" aria-live="polite" hidden></div>
   </div>
+
+  <script src="../../shared/auth.js"></script>
   <script src="./docs.js"></script>
 </body>
 </html>

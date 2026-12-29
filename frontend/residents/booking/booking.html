@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KaBarangay — Facility Booking</title>
+  <link rel="stylesheet" href="./booking.css" />
+</head>
+<body>
+  <div class="bk-portal" id="bk-portal">
+    <header class="bk-header">
+      <div class="bk-header-inner">
+        <div class="bk-brand-cluster">
+          <div class="bk-logos">
+            <a href="#residents" id="bk-logo-home-link" class="bk-logo-link" title="KaBarangay Home" aria-label="KaBarangay Home">
+              <img
+                src="../../shared/assets/KaBarangay Logo.png"
+                alt="KaBarangay Logo"
+                class="bk-logo-img"
+                data-fallback-id="bk-kb-fallback"
+              />
+              <span id="bk-kb-fallback" class="bk-logo-fallback" aria-hidden="true">KB</span>
+            </a>
+
+            <div class="bk-logo-slot" title="Bagong Pilipinas">
+              <img
+                src="../../shared/assets/Bagong_Pilipinas_Logo.svg"
+                alt="Bagong Pilipinas Logo"
+                class="bk-logo-img"
+                data-fallback-id="bk-bp-fallback"
+              />
+              <span id="bk-bp-fallback" class="bk-logo-fallback" aria-hidden="true">BP</span>
+            </div>
+
+            <span class="bk-logo-divider" aria-hidden="true"></span>
+
+            <div class="bk-brgy-seal-wrap" title="Barangay Seal Placeholder">
+              <img
+                id="bk-barangay-logo"
+                alt="Barangay Seal"
+                class="bk-logo-img"
+                hidden
+              />
+              <span id="bk-barangay-logo-fallback" class="bk-logo-fallback is-visible" aria-hidden="true">
+                BRGY
+              </span>
+            </div>
+          </div>
+
+          <div class="bk-brand-copy">
+            <p class="bk-brand-name">KaBarangay</p>
+            <p class="bk-brand-tagline">Resident Portal · Facility &amp; Equipment Booking</p>
+          </div>
+        </div>
+
+        <div class="bk-header-right">
+          <div class="bk-user-chip">
+            <p class="bk-user-greet">
+              <span>Magandang araw</span>,
+              <strong id="bk-user-name">Resident!</strong>
+              <span aria-hidden="true">👋</span>
+            </p>
+            <p class="bk-user-meta" id="bk-user-meta">(Loading profile...)</p>
+          </div>
+
+          <div class="bk-avatar" id="bk-user-avatar" aria-hidden="true">
+            <img id="bk-user-avatar-img" alt="User avatar" hidden />
+            <span id="bk-user-avatar-initials">KB</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <nav class="bk-subnav" aria-label="Facility booking navigation">
+      <div class="bk-subnav-inner">
+        <div class="bk-breadcrumb">
+          <a href="#residents" id="bk-back-home-link" class="bk-back-link">Home</a>
+          <span class="bk-crumb-sep" aria-hidden="true">&rsaquo;</span>
+          <span class="bk-crumb-current">Facility Booking</span>
+        </div>
+
+        <div class="bk-subnav-bar">
+          <div class="bk-tabs-row" role="tablist">
+            <button type="button" class="bk-tab-btn is-active" role="tab" data-bk-tab="catalog">
+              <span aria-hidden="true">🏟️</span> Venues &amp; Equipment (<span id="bk-catalog-count">0</span>)
+            </button>
+            <button type="button" class="bk-tab-btn" role="tab" data-bk-tab="my-bookings">
+              <span aria-hidden="true">📋</span> My Bookings (<span id="bk-my-count">0</span>)
+            </button>
+            <button type="button" class="bk-tab-btn" role="tab" data-bk-tab="rules">
+              <span aria-hidden="true">📌</span> Rules &amp; Guidelines
+            </button>
+          </div>
+
+          <div class="bk-action-group">
+            <button type="button" class="bk-primary-btn" id="bk-open-modal-btn">
+              + New Booking
+            </button>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <main class="bk-main">
+      <div class="bk-alert-banner" role="alert">
+        <span aria-hidden="true">🛡️</span>
+        <p>
+          <strong>OTC &amp; ANTI-SCAM PAALALA:</strong> Walang online payment o GCash fee sa KaBarangay. Kung may maintenance fee o deposit para sa Covered Court o equipment, <strong>Over-the-Counter (OTC)</strong> lang ito binabayaran sa Barangay Treasurer's Office pagkatapos ma-approve.
+        </p>
+      </div>
+
+      <section class="bk-kpi-grid" aria-label="Booking summary metrics">
+        <button type="button" class="bk-kpi-card" data-bk-tab-jump="catalog">
+          <span class="bk-kpi-icon kpi-emerald" aria-hidden="true">🏟️</span>
+          <div class="bk-kpi-copy">
+            <p class="bk-kpi-value" id="bk-kpi-available">0 Available</p>
+            <p class="bk-kpi-sub">Courts, halls &amp; equipment</p>
+          </div>
+        </button>
+
+        <button type="button" class="bk-kpi-card" data-bk-tab-jump="my-bookings">
+          <span class="bk-kpi-icon kpi-amber" aria-hidden="true">⏳</span>
+          <div class="bk-kpi-copy">
+            <p class="bk-kpi-value" id="bk-kpi-active">0 Active Bookings</p>
+            <p class="bk-kpi-sub">Live approval tracker</p>
+          </div>
+        </button>
+
+        <button type="button" class="bk-kpi-card" data-bk-tab-jump="my-bookings">
+          <span class="bk-kpi-icon kpi-navy" aria-hidden="true">✅</span>
+          <div class="bk-kpi-copy">
+            <p class="bk-kpi-value" id="bk-kpi-approved">0 Approved</p>
+            <p class="bk-kpi-sub">Ready with QR Pass</p>
+          </div>
+        </button>
+      </section>
+
+      <div class="bk-split">
+        <div class="bk-primary">
+          <div id="bk-panel-catalog" class="bk-tab-panel">
+            <section class="bk-section">
+              <div class="bk-filter-bar">
+                <div>
+                  <h2>Barangay Facilities &amp; Borrowable Equipment</h2>
+                  <p class="bk-sub-note">Pumili ng Covered Court, Barangay Hall, o gamit (Tents &amp; Monobloc Chairs).</p>
+                </div>
+                <div class="bk-filter-controls">
+                  <input type="search" id="bk-search" placeholder="Search venue or item..." aria-label="Search venue or equipment" />
+                  <select id="bk-cat-filter" aria-label="Filter by category">
+                    <option value="">All Types</option>
+                    <option value="Venue">Venues / Courts</option>
+                    <option value="Equipment">Tents &amp; Chairs</option>
+                  </select>
+                </div>
+              </div>
+              <div class="bk-grid" id="bk-catalog-grid"></div>
+            </section>
+          </div>
+
+          <div id="bk-panel-my-bookings" class="bk-tab-panel" hidden>
+            <section class="bk-section">
+              <div class="bk-section-head">
+                <h2>My Facility &amp; Equipment Bookings</h2>
+                <span class="bk-count-label" id="bk-list-count">0</span>
+              </div>
+              <div class="bk-list" id="bk-my-list"></div>
+            </section>
+          </div>
+
+          <div id="bk-panel-rules" class="bk-tab-panel" hidden>
+            <section class="bk-section">
+              <div class="bk-section-head">
+                <h2>Booking Rules &amp; Reminders</h2>
+                <span class="bk-count-label">Barangay General Services</span>
+              </div>
+              <ul class="bk-rules-list">
+                <li><strong>Advance Filing:</strong> Mag-book nang hindi bababa sa 3 araw bago ang event.</li>
+                <li><strong>Priority Usage:</strong> Prayoridad ang opisyal na aktibidad ng barangay, emergency evacuation, at community programs.</li>
+                <li><strong>Care &amp; Cleanliness:</strong> Panatilihing malinis ang venue at ibalik sa tamang bilang ang hiniram na tents at monobloc chairs.</li>
+                <li><strong>QR Pass Verification:</strong> Ipakita ang QR Booking Pass at Valid ID sa barangay caretaker o treasurer desk bago gamitin.</li>
+                <li><strong>No Online Fees:</strong> Lahat ng aprubadong bayarin (kung meron) ay binabayaran nang OTC sa Barangay Hall na may Official Receipt.</li>
+              </ul>
+            </section>
+          </div>
+        </div>
+
+        <aside class="bk-rail">
+          <section class="bk-rail-card">
+            <h2>Quick Contacts</h2>
+            <ul class="bk-hotline-list">
+              <li>
+                <div><strong>Barangay Hall Desk</strong><small>Venue Scheduling &amp; Keys</small></div>
+                <a href="tel:09170001234" class="bk-hotline-btn">Call</a>
+              </li>
+              <li>
+                <div><strong>Treasurer's Office</strong><small>OTC Permits &amp; Deposits</small></div>
+                <a href="tel:0495620002" class="bk-hotline-btn">Call</a>
+              </li>
+              <li>
+                <div><strong>Barangay Tanod</strong><small>Event Security &amp; Assist</small></div>
+                <a href="tel:09180005678" class="bk-hotline-btn">Call</a>
+              </li>
+            </ul>
+          </section>
+
+          <section class="bk-rail-card">
+            <div class="bk-rail-head">
+              <h2>Booking History</h2>
+              <span class="bk-count-label" id="bk-history-count">0</span>
+            </div>
+            <div class="bk-list" id="bk-rail-history"></div>
+          </section>
+        </aside>
+      </div>
+    </main>
+
+    <div class="bk-modal-backdrop" id="bk-booking-modal" hidden>
+      <div class="bk-modal" role="dialog" aria-modal="true" aria-labelledby="bk-modal-title">
+        <div class="bk-modal-head">
+          <div>
+            <h2 id="bk-modal-title">Request Facility / Equipment</h2>
+            <p>Auto-filled from your profile. Present your QR Pass upon approval.</p>
+          </div>
+          <button type="button" class="bk-modal-close" id="bk-modal-close" aria-label="Close booking modal">×</button>
+        </div>
+
+        <form class="bk-form" id="bk-booking-form">
+          <label class="bk-field">
+            <span>Facility / Equipment *</span>
+            <select id="bk-item-select" required></select>
+          </label>
+
+          <div class="bk-form-grid">
+            <label class="bk-field">
+              <span>Event / Borrow Date *</span>
+              <input type="date" id="bk-event-date" required />
+            </label>
+            <label class="bk-field">
+              <span>Quantity / Units *</span>
+              <input type="number" id="bk-qty" min="1" max="200" value="1" required />
+            </label>
+          </div>
+
+          <div class="bk-form-grid">
+            <label class="bk-field">
+              <span>Time Slot *</span>
+              <select id="bk-time-slot" required>
+                <option value="Morning (8:00 AM – 12:00 PM)">Morning (8:00 AM – 12:00 PM)</option>
+                <option value="Afternoon (1:00 PM – 5:00 PM)">Afternoon (1:00 PM – 5:00 PM)</option>
+                <option value="Evening (6:00 PM – 10:00 PM)">Evening (6:00 PM – 10:00 PM)</option>
+                <option value="Whole Day (8:00 AM – 6:00 PM)">Whole Day (8:00 AM – 6:00 PM)</option>
+              </select>
+            </label>
+            <label class="bk-field">
+              <span>Estimated Attendees</span>
+              <input type="number" id="bk-attendees" min="1" max="2000" placeholder="e.g., 50" />
+            </label>
+          </div>
+
+          <div class="bk-form-grid">
+            <label class="bk-field">
+              <span>Resident Name</span>
+              <input type="text" id="bk-res-name" readonly />
+            </label>
+            <label class="bk-field">
+              <span>Purok / Contact</span>
+              <input type="text" id="bk-res-contact" readonly />
+            </label>
+          </div>
+
+          <label class="bk-field">
+            <span>Purpose / Event Details *</span>
+            <textarea id="bk-purpose" rows="3" placeholder="e.g., Basketball league, family gathering, wake/lamay, meeting..." required></textarea>
+          </label>
+
+          <label class="bk-checkbox-row">
+            <input type="checkbox" id="bk-consent" required />
+            <span>Sumasang-ayon akong sundin ang alituntunin ng barangay at ibalik nang maayos ang pasilidad o kagamitan.</span>
+          </label>
+
+          <div class="bk-modal-actions">
+            <button type="button" class="bk-secondary-btn" id="bk-modal-cancel">Cancel</button>
+            <button type="submit" class="bk-primary-btn">Submit Booking →</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="bk-modal-backdrop" id="bk-qr-modal" hidden>
+      <div class="bk-modal bk-qr-modal" role="dialog" aria-modal="true" aria-labelledby="bk-qr-title">
+        <div class="bk-modal-head">
+          <div>
+            <h2 id="bk-qr-title">Booking Pass QR</h2>
+            <p>Present this QR code at the Barangay Desk for verification.</p>
+          </div>
+          <button type="button" class="bk-modal-close" id="bk-qr-close" aria-label="Close QR pass">×</button>
+        </div>
+
+        <div class="bk-qr-stage">
+          <div class="bk-qr-frame">
+            <canvas id="bk-qr-canvas" width="220" height="220" aria-label="Booking QR Code"></canvas>
+          </div>
+          <div class="bk-qr-ref" id="bk-qr-ref">BK-2026-0000</div>
+          <div class="bk-qr-meta" id="bk-qr-meta">Booking details</div>
+          <div class="bk-qr-payload" id="bk-qr-payload">KB|BKG|...</div>
+        </div>
+
+        <div class="bk-modal-actions">
+          <button type="button" class="bk-secondary-btn" id="bk-qr-copy">Copy Code</button>
+          <button type="button" class="bk-primary-btn" id="bk-qr-download">Download QR</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="bk-modal-backdrop" id="bk-cancel-modal" hidden>
+      <div class="bk-modal bk-cancel-modal" role="dialog" aria-modal="true" aria-labelledby="bk-cancel-title">
+        <div class="bk-modal-head bk-cancel-head">
+          <div>
+            <h2 id="bk-cancel-title">Cancel Booking Request?</h2>
+            <p>Mananatili pa rin ito sa Booking History bilang Cancelled.</p>
+          </div>
+          <button type="button" class="bk-modal-close" id="bk-cancel-close" aria-label="Close cancel dialog">×</button>
+        </div>
+
+        <div class="bk-cancel-summary" id="bk-cancel-summary">
+          Booking: <strong>BK-2026-0000</strong> · Facility Name
+        </div>
+
+        <form class="bk-form" id="bk-cancel-form">
+          <label class="bk-field">
+            <span>Reason for Cancellation *</span>
+            <select id="bk-cancel-reason" required>
+              <option value="">Select a reason...</option>
+              <option value="Change of schedule">Change of schedule</option>
+              <option value="Duplicate booking">Duplicate booking</option>
+              <option value="Wrong date or time slot">Wrong date or time slot</option>
+              <option value="Event postponed or cancelled">Event postponed or cancelled</option>
+              <option value="No longer needed">No longer needed</option>
+              <option value="Other">Other</option>
+            </select>
+          </label>
+
+          <label class="bk-field">
+            <span>Specify Reason *</span>
+            <textarea id="bk-cancel-notes" rows="3" placeholder="Ilagay ang dahilan ng pag-cancel..." required></textarea>
+          </label>
+
+          <div class="bk-modal-actions">
+            <button type="button" class="bk-secondary-btn" id="bk-cancel-keep">Keep Booking</button>
+            <button type="submit" class="bk-danger-btn" id="bk-cancel-confirm">Confirm Cancel</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="bk-toast" id="bk-toast" role="status" aria-live="polite" hidden></div>
+  </div>
+
+  <script src="../../shared/auth.js"></script>
+  <script src="./booking.js"></script>
+</body>
+</html>

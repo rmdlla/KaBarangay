@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KaBarangay — Lupon Mediation</title>
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    crossorigin=""
+  />
+  <link rel="stylesheet" href="./lupon.css" />
+</head>
+<body>
+  <div class="lp-portal" id="lp-portal">
+    <header class="lp-header">
+      <div class="lp-header-inner">
+        <div class="lp-brand-cluster">
+          <div class="lp-logos">
+            <a href="#residents" id="lp-logo-home-link" class="lp-logo-link" title="KaBarangay Home" aria-label="KaBarangay Home">
+              <img
+                src="../../shared/assets/KaBarangay Logo.png"
+                alt="KaBarangay Logo"
+                class="lp-logo-img"
+                data-fallback-id="lp-kb-fallback"
+              />
+              <span id="lp-kb-fallback" class="lp-logo-fallback" aria-hidden="true">KB</span>
+            </a>
+
+            <div class="lp-logo-slot" title="Bagong Pilipinas">
+              <img
+                src="../../shared/assets/Bagong_Pilipinas_Logo.svg"
+                alt="Bagong Pilipinas Logo"
+                class="lp-logo-img"
+                data-fallback-id="lp-bp-fallback"
+              />
+              <span id="lp-bp-fallback" class="lp-logo-fallback" aria-hidden="true">BP</span>
+            </div>
+
+            <span class="lp-logo-divider" aria-hidden="true"></span>
+
+            <div class="lp-brgy-seal-wrap" title="Barangay Seal Placeholder">
+              <img
+                id="lp-barangay-logo"
+                alt="Barangay Seal"
+                class="lp-logo-img"
+                hidden
+              />
+              <span id="lp-barangay-logo-fallback" class="lp-logo-fallback is-visible" aria-hidden="true">
+                BRGY
+              </span>
+            </div>
+          </div>
+
+          <div class="lp-brand-copy">
+            <p class="lp-brand-name">KaBarangay</p>
+            <p class="lp-brand-tagline">Resident Portal · Lupon Tagapamayapa (PD 1508)</p>
+          </div>
+        </div>
+
+        <div class="lp-header-right">
+          <div class="lp-user-chip">
+            <p class="lp-user-greet">
+              <span>Magandang araw</span>,
+              <strong id="lp-user-name">Resident!</strong>
+              <span aria-hidden="true">👋</span>
+            </p>
+            <p class="lp-user-meta" id="lp-user-meta">(Loading profile...)</p>
+          </div>
+
+          <div class="lp-avatar" id="lp-user-avatar" aria-hidden="true">
+            <img id="lp-user-avatar-img" alt="User avatar" hidden />
+            <span id="lp-user-avatar-initials">KB</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <nav class="lp-subnav" aria-label="Lupon mediation navigation">
+      <div class="lp-subnav-inner">
+        <div class="lp-breadcrumb">
+          <a href="#residents" id="lp-back-home-link" class="lp-back-link">Home</a>
+          <span class="lp-crumb-sep" aria-hidden="true">&rsaquo;</span>
+          <span class="lp-crumb-current">Lupon Mediation</span>
+        </div>
+
+        <div class="lp-subnav-bar">
+          <div class="lp-tabs-row" role="tablist">
+            <button type="button" class="lp-tab-btn is-active" role="tab" data-lp-tab="my-cases">
+              <span aria-hidden="true">⚖️</span> My Cases (<span id="lp-cases-count">0</span>)
+            </button>
+            <button type="button" class="lp-tab-btn" role="tab" data-lp-tab="file-complaint">
+              <span aria-hidden="true">📝</span> File a Complaint
+            </button>
+            <button type="button" class="lp-tab-btn" role="tab" data-lp-tab="rules">
+              <span aria-hidden="true">📌</span> Rules &amp; Guidelines
+            </button>
+          </div>
+
+          <div class="lp-action-group">
+            <button type="button" class="lp-primary-btn" id="lp-open-file-btn">
+              + New Complaint
+            </button>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <main class="lp-main">
+      <div class="lp-alert-banner" role="alert">
+        <span aria-hidden="true">🔒</span>
+        <p>
+          <strong>STRICTLY CONFIDENTIAL:</strong> Ang bawat reklamo sa Lupon Tagapamayapa ay pribado at <strong>hindi</strong> lalabas sa public feed ng Ulat Purok. Ikaw lang at ang awtorisadong Lupon / Barangay Officials ang makakakita ng detalye ng kaso.
+        </p>
+      </div>
+
+      <section class="lp-kpi-grid" aria-label="Lupon case summary metrics">
+        <button type="button" class="lp-kpi-card" data-lp-tab-jump="my-cases">
+          <span class="lp-kpi-icon kpi-navy" aria-hidden="true">📁</span>
+          <div class="lp-kpi-copy">
+            <p class="lp-kpi-value" id="lp-kpi-filed">0 Filed Cases</p>
+            <p class="lp-kpi-sub">Active disputes in progress</p>
+          </div>
+        </button>
+
+        <button type="button" class="lp-kpi-card" data-lp-tab-jump="my-cases">
+          <span class="lp-kpi-icon kpi-amber" aria-hidden="true">📅</span>
+          <div class="lp-kpi-copy">
+            <p class="lp-kpi-value" id="lp-kpi-hearings">0 Upcoming Hearings</p>
+            <p class="lp-kpi-sub">Scheduled patawag / mediation</p>
+          </div>
+        </button>
+
+        <button type="button" class="lp-kpi-card" data-lp-tab-jump="my-cases">
+          <span class="lp-kpi-icon kpi-emerald" aria-hidden="true">✅</span>
+          <div class="lp-kpi-copy">
+            <p class="lp-kpi-value" id="lp-kpi-settled">0 Settled / Closed</p>
+            <p class="lp-kpi-sub">With downloadable copy</p>
+          </div>
+        </button>
+      </section>
+
+      <div class="lp-split">
+        <div class="lp-primary">
+          <div id="lp-panel-my-cases" class="lp-tab-panel">
+            <section class="lp-section">
+              <div class="lp-section-head">
+                <div>
+                  <h2>My Lupon Cases</h2>
+                  <p class="lp-sub-note">Subaybayan ang status ng reklamo, schedule ng hearing, at i-download ang kopya ng Kasunduan o CFA kapag tapos na.</p>
+                </div>
+                <span class="lp-count-label" id="lp-list-count">0</span>
+              </div>
+              <div class="lp-list" id="lp-my-list"></div>
+            </section>
+          </div>
+
+          <div id="lp-panel-file-complaint" class="lp-tab-panel" hidden>
+            <section class="lp-section">
+              <div class="lp-section-head">
+                <div>
+                  <h2>File a Lupon Complaint</h2>
+                  <p class="lp-sub-note">Auto-filled ang impormasyon mo bilang Complainant. Siguraduhing tama ang detalye ng inirereklamo.</p>
+                </div>
+              </div>
+
+              <form class="lp-form" id="lp-complaint-form">
+                <div class="lp-form-grid">
+                  <label class="lp-field">
+                    <span>Complainant Name (Ikaw)</span>
+                    <input type="text" id="lp-comp-name" readonly />
+                  </label>
+                  <label class="lp-field">
+                    <span>Purok / Contact</span>
+                    <input type="text" id="lp-comp-contact" readonly />
+                  </label>
+                </div>
+
+                <div class="lp-form-grid">
+                  <label class="lp-field">
+                    <span>Respondent Name (Inirereklamo) *</span>
+                    <input type="text" id="lp-resp-name" placeholder="Buong pangalan ng inirereklamo" required />
+                  </label>
+                  <label class="lp-field">
+                    <span>Respondent Contact (Optional)</span>
+                    <input type="text" id="lp-resp-contact" placeholder="09XX XXX XXXX" />
+                  </label>
+                </div>
+
+                <label class="lp-field">
+                  <span>Respondent Address / Purok *</span>
+                  <input type="text" id="lp-resp-address" placeholder="Street, Purok, o Barangay" required />
+                </label>
+
+                <div class="lp-form-grid">
+                  <label class="lp-field">
+                    <span>Nature of Dispute / Category *</span>
+                    <select id="lp-category" required>
+                      <option value="">Select category...</option>
+                      <option value="Collection of Debt / Utang">Collection of Debt / Utang</option>
+                      <option value="Noise / Disturbance (Ingay/Abala)">Noise / Disturbance (Ingay/Abala)</option>
+                      <option value="Neighbor / Boundary Dispute (Lupa/Harang)">Neighbor / Boundary Dispute (Lupa/Harang)</option>
+                      <option value="Property Damage (Pinsala sa Ari-arian)">Property Damage (Pinsala sa Ari-arian)</option>
+                      <option value="Verbal / Slight Physical Dispute">Verbal / Slight Physical Dispute</option>
+                      <option value="Other Civil Dispute">Other Civil Dispute</option>
+                    </select>
+                  </label>
+                  <label class="lp-field">
+                    <span>Date of Incident *</span>
+                    <input type="date" id="lp-incident-date" required />
+                  </label>
+                </div>
+
+                <label class="lp-field">
+                  <span>Location of Incident *</span>
+                  <input type="text" id="lp-incident-location" placeholder="e.g., Purok 3, malapit sa sari-sari store" required />
+                </label>
+
+                <div class="lp-field">
+                  <div class="lp-map-head">
+                    <span>Pin Incident Location (Optional)</span>
+                    <div class="lp-map-actions">
+                      <button type="button" class="lp-map-btn" id="lp-locate-btn">Use My Location</button>
+                      <button type="button" class="lp-map-btn lp-map-btn-clear" id="lp-clear-pin-btn" hidden>Clear Pin</button>
+                    </div>
+                  </div>
+                  <div id="lp-map" class="lp-map-box" aria-label="Pin incident location on map"></div>
+                  <input type="hidden" id="lp-pin-lat" />
+                  <input type="hidden" id="lp-pin-lng" />
+                  <small class="lp-field-hint" id="lp-pin-status">I-click ang mapa para maglagay ng pin (optional).</small>
+                </div>
+
+                <label class="lp-field">
+                  <span>Statement / Kwento ng Pangyayari *</span>
+                  <textarea id="lp-narrative" rows="4" placeholder="Ilahad nang malinaw ang nangyari at ang hiling na aksyon o settlement..." required></textarea>
+                </label>
+
+                <label class="lp-field">
+                  <span>Upload Evidence / Photo (Optional)</span>
+                  <input type="file" id="lp-evidence" accept="image/*,.pdf" />
+                  <small class="lp-field-hint" id="lp-evidence-hint">Puwede kang maglagay ng larawan o PDF bilang katibayan.</small>
+                </label>
+
+                <label class="lp-checkbox-row">
+                  <input type="checkbox" id="lp-consent" required />
+                  <span>Pinatutunayan kong totoo ang lahat ng impormasyong nakasaad at nauunawaan kong pribado itong ipoproseso ng Lupon Tagapamayapa.</span>
+                </label>
+
+                <div class="lp-modal-actions">
+                  <button type="button" class="lp-secondary-btn" data-lp-tab-jump="my-cases">View My Cases</button>
+                  <button type="submit" class="lp-primary-btn" id="lp-submit-btn">Submit Complaint →</button>
+                </div>
+              </form>
+            </section>
+          </div>
+
+          <div id="lp-panel-rules" class="lp-tab-panel" hidden>
+            <section class="lp-section">
+              <div class="lp-section-head">
+                <h2>Katarungang Pambarangay Guidelines</h2>
+                <span class="lp-count-label">PD 1508 / Local Gov't Code</span>
+              </div>
+              <ul class="lp-rules-list">
+                <li><strong>Jurisdiction:</strong> Sakop ng barangay ang mga alitang sibil at minor complaints sa pagitan ng mga residenteng nakatira sa iisang barangay o kalapit na barangay.</li>
+                <li><strong>Mediation First:</strong> Dadaan muna sa Punong Barangay ang pag-uusap bago iakyat sa 3-member Pangkat ng Tagapagkasundo kung walang settlement.</li>
+                <li><strong>Patawag / Hearing:</strong> Dumalo sa takdang petsa at oras na nakalagay sa iyong Hearing Pass. Magdala ng Valid ID at mga kaukulang ebidensya.</li>
+                <li><strong>Amicable Settlement (Kasunduan):</strong> Kapag nagkaayos, maaari mong i-download ang kopya ng Kasunduan sa iyong Case Card at Case History.</li>
+                <li><strong>Certificate to File Action (CFA):</strong> Kung walang napagkasunduan pagkatapos ng proseso, ang barangay ay maglalabas ng CFA para madala sa korte o piskalya.</li>
+              </ul>
+            </section>
+          </div>
+        </div>
+
+        <aside class="lp-rail">
+          <section class="lp-rail-card">
+            <h2>Quick Contacts</h2>
+            <ul class="lp-hotline-list">
+              <li>
+                <div><strong>Lupon Secretary</strong><small>Case Filing &amp; Summons</small></div>
+                <a href="tel:09170001234" class="lp-hotline-btn">Call</a>
+              </li>
+              <li>
+                <div><strong>Punong Barangay Office</strong><small>Mediation Sessions</small></div>
+                <a href="tel:0495620002" class="lp-hotline-btn">Call</a>
+              </li>
+              <li>
+                <div><strong>Barangay Tanod</strong><small>Immediate Assistance</small></div>
+                <a href="tel:09180005678" class="lp-hotline-btn">Call</a>
+              </li>
+            </ul>
+          </section>
+
+          <section class="lp-rail-card">
+            <div class="lp-rail-head">
+              <h2>Case History</h2>
+              <span class="lp-count-label" id="lp-history-count">0</span>
+            </div>
+            <div class="lp-list" id="lp-rail-history"></div>
+          </section>
+        </aside>
+      </div>
+    </main>
+
+    <div class="lp-modal-backdrop" id="lp-qr-modal" hidden>
+      <div class="lp-modal lp-qr-modal" role="dialog" aria-modal="true" aria-labelledby="lp-qr-title">
+        <div class="lp-modal-head">
+          <div>
+            <h2 id="lp-qr-title">Hearing Pass QR</h2>
+            <p>Ipakita ang QR code na ito sa Lupon Secretary pagdating sa Barangay Hall.</p>
+          </div>
+          <button type="button" class="lp-modal-close" id="lp-qr-close" aria-label="Close QR pass">×</button>
+        </div>
+
+        <div class="lp-qr-stage">
+          <div class="lp-qr-frame">
+            <canvas id="lp-qr-canvas" width="220" height="220" aria-label="Lupon Case QR Code"></canvas>
+          </div>
+          <div class="lp-qr-ref" id="lp-qr-ref">LPN-2026-0000</div>
+          <div class="lp-qr-meta" id="lp-qr-meta">Case details</div>
+          <div class="lp-qr-payload" id="lp-qr-payload">KB|LPN|...</div>
+        </div>
+
+        <div class="lp-modal-actions">
+          <button type="button" class="lp-secondary-btn" id="lp-qr-copy">Copy Code</button>
+          <button type="button" class="lp-primary-btn" id="lp-qr-download">Download QR</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="lp-modal-backdrop" id="lp-cancel-modal" hidden>
+      <div class="lp-modal lp-cancel-modal" role="dialog" aria-modal="true" aria-labelledby="lp-cancel-title">
+        <div class="lp-modal-head lp-cancel-head">
+          <div>
+            <h2 id="lp-cancel-title">Withdraw / Cancel Case?</h2>
+            <p>Mananatili pa rin ito sa Case History bilang Cancelled.</p>
+          </div>
+          <button type="button" class="lp-modal-close" id="lp-cancel-close" aria-label="Close cancel dialog">×</button>
+        </div>
+
+        <div class="lp-cancel-summary" id="lp-cancel-summary">
+          Case: <strong>LPN-2026-0000</strong> · Dispute Category
+        </div>
+
+        <form class="lp-form" id="lp-cancel-form">
+          <label class="lp-field">
+            <span>Reason for Withdrawal / Cancellation *</span>
+            <select id="lp-cancel-reason" required>
+              <option value="">Select a reason...</option>
+              <option value="Settled privately outside barangay">Settled privately outside barangay</option>
+              <option value="Duplicate filing">Duplicate filing</option>
+              <option value="Wrong information submitted">Wrong information submitted</option>
+              <option value="Complainant decided to withdraw">Complainant decided to withdraw</option>
+              <option value="Other">Other</option>
+            </select>
+          </label>
+
+          <label class="lp-field">
+            <span>Specify Reason *</span>
+            <textarea id="lp-cancel-notes" rows="3" placeholder="Ilagay ang dahilan ng pag-withdraw o pag-cancel..." required></textarea>
+          </label>
+
+          <div class="lp-modal-actions">
+            <button type="button" class="lp-secondary-btn" id="lp-cancel-keep">Keep Case</button>
+            <button type="submit" class="lp-danger-btn" id="lp-cancel-confirm">Confirm Cancel</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="lp-toast" id="lp-toast" role="status" aria-live="polite" hidden></div>
+  </div>
+
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    crossorigin=""
+  ></script>
+  <script src="../../shared/auth.js"></script>
+  <script src="./lupon.js"></script>
+</body>
+</html>

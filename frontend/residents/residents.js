@@ -283,7 +283,7 @@
   }
 
   function getGreetingByHour() {
-    const h = new Date().Hours ? new Date().Hours : new Date().getHours();
+    const h = new Date().getHours();
     if (h < 12) return "Magandang umaga";
     if (h < 18) return "Magandang hapon";
     return "Magandang gabi";
@@ -664,8 +664,60 @@
     return `${window.location.origin}/frontend/residents/docs/docs.html`;
   }
 
+  function getReportsUrl() {
+    const pathname = window.location.pathname || "/";
+    const idx = pathname.indexOf("/frontend/");
+    if (idx !== -1) {
+      return `${window.location.origin}${pathname.slice(0, idx)}/frontend/residents/reports/report.html`;
+    }
+    return `${window.location.origin}/frontend/residents/reports/report.html`;
+  }
+
+  function getHealthUrl() {
+    const pathname = window.location.pathname || "/";
+    const idx = pathname.indexOf("/frontend/");
+    if (idx !== -1) {
+      return `${window.location.origin}${pathname.slice(0, idx)}/frontend/residents/health/health.html`;
+    }
+    return `${window.location.origin}/frontend/residents/health/health.html`;
+  }
+
+  function getBookingUrl() {
+    const pathname = window.location.pathname || "/";
+    const idx = pathname.indexOf("/frontend/");
+    if (idx !== -1) {
+      return `${window.location.origin}${pathname.slice(0, idx)}/frontend/residents/booking/booking.html`;
+    }
+    return `${window.location.origin}/frontend/residents/booking/booking.html`;
+  }
+
+  function getLuponUrl() {
+    const pathname = window.location.pathname || "/";
+    const idx = pathname.indexOf("/frontend/");
+    if (idx !== -1) {
+      return `${window.location.origin}${pathname.slice(0, idx)}/frontend/residents/lupon/lupon.html`;
+    }
+    return `${window.location.origin}/frontend/residents/lupon/lupon.html`;
+  }
+
   function openDocumentsDesk() {
     window.location.href = getDocsUrl();
+  }
+
+  function openIncidentReports() {
+    window.location.href = getReportsUrl();
+  }
+
+  function openHealthPage() {
+    window.location.href = getHealthUrl();
+  }
+
+  function openBookingPage() {
+    window.location.href = getBookingUrl();
+  }
+
+  function openLuponPage() {
+    window.location.href = getLuponUrl();
   }
 
   function handleServiceClick(key) {
@@ -673,13 +725,23 @@
       openDocumentsDesk();
       return;
     }
-    const labels = {
-      incident: "Ulat Purok (Incident Report with Map Pin)",
-      health: "Health & Ayuda Welfare",
-      facility: "Facility Booking",
-      lupon: "Lupon Mediation (PD 1508)",
-    };
-    showToast(`Opening ${labels[key] || "Service"} page...`);
+    if (key === "incident") {
+      openIncidentReports();
+      return;
+    }
+    if (key === "health") {
+      openHealthPage();
+      return;
+    }
+    if (key === "facility") {
+      openBookingPage();
+      return;
+    }
+    if (key === "lupon") {
+      openLuponPage();
+      return;
+    }
+    showToast("Opening Service page...");
   }
 
   function handleCommunityClick(key) {
@@ -696,8 +758,11 @@
   }
 
   function handleSafetyClick(key) {
+    if (key === "sos") {
+      openIncidentReports();
+      return;
+    }
     const labels = {
-      sos: "Incident Reports & SOS Dispatch",
       alerts: "Instant Alerts & Emergency Advisories",
     };
     showToast(`Opening ${labels[key] || "Public Safety"} page...`);
@@ -855,7 +920,7 @@
     });
     $("res-action-reports")?.addEventListener("click", () => {
       setDrawerOpen(false);
-      showToast("My Incident Reports & Drafts coming next.");
+      openIncidentReports();
     });
     $("res-action-suggestions")?.addEventListener("click", () => {
       setDrawerOpen(false);

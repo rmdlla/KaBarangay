@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KaBarangay — Health &amp; Ayuda Welfare</title>
+  <link rel="stylesheet" href="./health.css" />
+</head>
+<body>
+  <div class="hlth-portal" id="hlth-portal">
+    <header class="hlth-header">
+      <div class="hlth-header-inner">
+        <div class="hlth-brand-cluster">
+          <div class="hlth-logos">
+            <a href="#residents" id="hlth-logo-home-link" class="hlth-logo-link" title="KaBarangay Home" aria-label="KaBarangay Home">
+              <img
+                src="../../shared/assets/KaBarangay Logo.png"
+                alt="KaBarangay Logo"
+                class="hlth-logo-img hlth-logo-kb"
+                data-fallback-id="hlth-kb-fallback"
+              />
+              <span id="hlth-kb-fallback" class="hlth-logo-fallback" aria-hidden="true">KB</span>
+            </a>
+
+            <div class="hlth-logo-slot" title="Bagong Pilipinas">
+              <img
+                src="../../shared/assets/Bagong_Pilipinas_Logo.svg"
+                alt="Bagong Pilipinas Logo"
+                class="hlth-logo-img hlth-logo-bp"
+                data-fallback-id="hlth-bp-fallback"
+              />
+              <span id="hlth-bp-fallback" class="hlth-logo-fallback" aria-hidden="true">BP</span>
+            </div>
+
+            <span class="hlth-logo-divider" aria-hidden="true"></span>
+
+            <div class="hlth-brgy-seal-wrap" title="Barangay Seal Placeholder">
+              <img
+                id="hlth-barangay-logo"
+                alt="Barangay Seal"
+                class="hlth-logo-img hlth-logo-brgy"
+                hidden
+              />
+              <span id="hlth-barangay-logo-fallback" class="hlth-logo-fallback hlth-logo-brgy-fallback is-visible" aria-hidden="true">
+                BRGY
+              </span>
+            </div>
+          </div>
+
+          <div class="hlth-brand-copy">
+            <p class="hlth-brand-name">KaBarangay</p>
+            <p class="hlth-brand-tagline">Resident Portal · Health &amp; Ayuda Welfare</p>
+          </div>
+        </div>
+
+        <div class="hlth-header-right">
+          <div class="hlth-user-chip">
+            <p class="hlth-user-greet">
+              <span id="hlth-greeting-time">Magandang araw</span>,
+              <strong id="hlth-user-name">Resident!</strong>
+              <span aria-hidden="true">👋</span>
+            </p>
+            <p class="hlth-user-meta" id="hlth-user-meta">(Loading profile...)</p>
+          </div>
+
+          <div class="hlth-avatar" id="hlth-user-avatar" aria-hidden="true">
+            <img id="hlth-user-avatar-img" alt="User avatar" hidden />
+            <span id="hlth-user-avatar-initials">KB</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <nav class="hlth-subnav" aria-label="Health and ayuda navigation">
+      <div class="hlth-subnav-inner">
+        <div class="hlth-breadcrumb-row">
+          <div class="hlth-breadcrumb">
+            <a href="#residents" id="hlth-back-home-link" class="hlth-back-link">Home</a>
+            <span class="hlth-crumb-sep" aria-hidden="true">&rsaquo;</span>
+            <span class="hlth-crumb-current">Health &amp; Ayuda Welfare</span>
+          </div>
+        </div>
+
+        <div class="hlth-subnav-bar">
+          <div class="hlth-tabs-row" role="tablist">
+            <button type="button" class="hlth-tab-btn is-active" role="tab" data-hlth-tab="medicines">
+              <span aria-hidden="true">💊</span> Free Medicines (<span id="hlth-med-count">0</span>)
+            </button>
+            <button type="button" class="hlth-tab-btn" role="tab" data-hlth-tab="ayuda">
+              <span aria-hidden="true">🪪</span> Senior &amp; PWD Payouts
+            </button>
+            <button type="button" class="hlth-tab-btn" role="tab" data-hlth-tab="services">
+              <span aria-hidden="true">🏥</span> Health Center Services
+            </button>
+          </div>
+
+          <div class="hlth-action-group">
+            <button type="button" class="hlth-secondary-btn" id="hlth-open-ayuda-btn">
+              + Apply Ayuda
+            </button>
+            <button type="button" class="hlth-primary-btn" id="hlth-open-med-btn">
+              + Request Medicine
+            </button>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <main class="hlth-main">
+      <div class="hlth-alert-banner" role="alert">
+        <span aria-hidden="true">🛡️</span>
+        <p>
+          <strong>ANTI-SCAM &amp; OTC PAALALA:</strong> Walang online fee, GCash, o bank transfer ang KaBarangay. Ang pagkuha ng libreng gamot at Senior/PWD payouts ay <strong>Over-the-Counter (OTC)</strong> sa Barangay Health Center o Covered Court.
+        </p>
+      </div>
+
+      <section class="hlth-kpi-grid" aria-label="Health and welfare summary metrics">
+        <button type="button" class="hlth-kpi-card" data-hlth-tab-jump="medicines">
+          <span class="hlth-kpi-icon kpi-emerald" aria-hidden="true">💊</span>
+          <div class="hlth-kpi-copy">
+            <p class="hlth-kpi-value" id="hlth-kpi-stock">0 Available Medicines</p>
+            <p class="hlth-kpi-sub" id="hlth-kpi-low">0 low stock alerts</p>
+          </div>
+        </button>
+
+        <button type="button" class="hlth-kpi-card" data-hlth-tab-jump="medicines">
+          <span class="hlth-kpi-icon kpi-amber" aria-hidden="true">📋</span>
+          <div class="hlth-kpi-copy">
+            <p class="hlth-kpi-value" id="hlth-kpi-requests">0 Active Requests</p>
+            <p class="hlth-kpi-sub">Medicine pickup tracker</p>
+          </div>
+        </button>
+
+        <button type="button" class="hlth-kpi-card" data-hlth-tab-jump="ayuda">
+          <span class="hlth-kpi-icon kpi-navy" aria-hidden="true">🗓️</span>
+          <div class="hlth-kpi-copy">
+            <p class="hlth-kpi-value" id="hlth-kpi-payouts">0 Upcoming Payouts</p>
+            <p class="hlth-kpi-sub">Senior, PWD &amp; Ayuda batches</p>
+          </div>
+        </button>
+      </section>
+
+      <div class="hlth-split">
+        <div class="hlth-primary">
+          <div id="hlth-panel-medicines" class="hlth-tab-panel">
+            <section class="hlth-section">
+              <div class="hlth-filter-bar">
+                <div>
+                  <h2>Free Medicine Stock (Libreng Gamot)</h2>
+                  <p class="hlth-sub-note">Live inventory at Barangay Health Center · Prescription required for maintenance &amp; antibiotics.</p>
+                </div>
+                <div class="hlth-filter-controls">
+                  <input type="search" id="hlth-med-search" placeholder="Search medicine..." aria-label="Search medicine" />
+                  <select id="hlth-med-cat" aria-label="Filter by medicine category">
+                    <option value="">All Categories</option>
+                    <option value="Maintenance">Maintenance</option>
+                    <option value="Antibiotic">Antibiotic</option>
+                    <option value="Analgesic">Analgesic / Fever</option>
+                    <option value="Vitamins">Vitamins</option>
+                    <option value="Pediatric">Pediatric</option>
+                  </select>
+                  <select id="hlth-med-stock" aria-label="Filter by stock status">
+                    <option value="">All Stock</option>
+                    <option value="in_stock">In Stock</option>
+                    <option value="low_stock">Low Stock</option>
+                    <option value="out_of_stock">Out of Stock</option>
+                  </select>
+                </div>
+              </div>
+              <div class="hlth-med-grid" id="hlth-med-grid"></div>
+            </section>
+
+            <section class="hlth-section">
+              <div class="hlth-section-head">
+                <h2>My Medicine Requests</h2>
+                <span class="hlth-count-label" id="hlth-my-med-count">0</span>
+              </div>
+              <div class="hlth-request-list" id="hlth-my-med-list"></div>
+            </section>
+          </div>
+
+          <div id="hlth-panel-ayuda" class="hlth-tab-panel" hidden>
+            <section class="hlth-section">
+              <div class="hlth-section-head">
+                <h2>My Payout &amp; Eligibility Status</h2>
+                <span class="hlth-count-label">Private to your account</span>
+              </div>
+              <div class="hlth-elig-grid" id="hlth-elig-list"></div>
+            </section>
+
+            <section class="hlth-section">
+              <div class="hlth-filter-bar">
+                <h2>Senior, PWD &amp; Ayuda Schedules</h2>
+                <select id="hlth-ayuda-filter" aria-label="Filter ayuda programs">
+                  <option value="">All Programs</option>
+                  <option value="Senior Citizen">Senior Citizen</option>
+                  <option value="PWD">PWD</option>
+                  <option value="AICS / Medical">AICS / Medical</option>
+                  <option value="Relief / Food">Relief / Food</option>
+                </select>
+              </div>
+              <div class="hlth-schedule-list" id="hlth-schedule-list"></div>
+            </section>
+
+            <section class="hlth-section">
+              <div class="hlth-section-head">
+                <h2>My Assistance Applications</h2>
+                <span class="hlth-count-label" id="hlth-ayuda-app-count">0</span>
+              </div>
+              <div class="hlth-request-list" id="hlth-ayuda-app-list"></div>
+            </section>
+          </div>
+
+          <div id="hlth-panel-services" class="hlth-tab-panel" hidden>
+            <section class="hlth-section">
+              <div class="hlth-section-head">
+                <h2>Health Center Services &amp; Schedules</h2>
+                <span class="hlth-count-label">OTC / Walk-in &amp; Scheduled</span>
+              </div>
+              <div class="hlth-service-grid" id="hlth-service-grid"></div>
+            </section>
+
+            <section class="hlth-section">
+              <div class="hlth-section-head">
+                <h2>Health Advisories</h2>
+                <span class="hlth-count-label">Barangay Health Office</span>
+              </div>
+              <div class="hlth-advisory-list" id="hlth-advisory-list"></div>
+            </section>
+          </div>
+        </div>
+
+        <aside class="hlth-rail">
+          <section class="hlth-rail-card">
+            <h2>Health &amp; Emergency Hotlines</h2>
+            <ul class="hlth-hotline-list">
+              <li>
+                <div><strong>Barangay Health Center</strong><small>Medicine Desk &amp; BP Check</small></div>
+                <a href="tel:09170001234" class="hlth-hotline-btn">Call</a>
+              </li>
+              <li>
+                <div><strong>Ambulance / Rescue</strong><small>MDRRMO Dispatch</small></div>
+                <a href="tel:911" class="hlth-hotline-btn">911</a>
+              </li>
+              <li>
+                <div><strong>MSWDO / Ayuda Desk</strong><small>Senior &amp; PWD Inquiries</small></div>
+                <a href="tel:0495620001" class="hlth-hotline-btn">Call</a>
+              </li>
+            </ul>
+          </section>
+
+          <section class="hlth-rail-card">
+            <div class="hlth-rail-head">
+              <h2>Claim &amp; Welfare History</h2>
+              <span class="hlth-count-label" id="hlth-history-count">0</span>
+            </div>
+            <div class="hlth-history-list" id="hlth-rail-history"></div>
+          </section>
+        </aside>
+      </div>
+    </main>
+
+    <div class="hlth-modal-backdrop" id="hlth-med-modal" hidden>
+      <div class="hlth-modal" role="dialog" aria-modal="true" aria-labelledby="hlth-med-modal-title">
+        <div class="hlth-modal-head">
+          <div>
+            <h2 id="hlth-med-modal-title">Request Free Medicine</h2>
+            <p>Auto-filled from your profile. Present your reference code at Health Center Window.</p>
+          </div>
+          <button type="button" class="hlth-modal-close" id="hlth-med-close" aria-label="Close medicine form">×</button>
+        </div>
+
+        <form class="hlth-form" id="hlth-med-form">
+          <label class="hlth-field">
+            <span>Medicine *</span>
+            <select id="hlth-med-select" required></select>
+          </label>
+
+          <div class="hlth-form-grid">
+            <label class="hlth-field">
+              <span>Quantity (pcs/tabs) *</span>
+              <input type="number" id="hlth-med-qty" min="1" max="30" value="10" required />
+            </label>
+            <label class="hlth-field">
+              <span>Preferred Pickup Date *</span>
+              <input type="date" id="hlth-med-date" required />
+            </label>
+          </div>
+
+          <div class="hlth-form-grid">
+            <label class="hlth-field">
+              <span>Resident Name</span>
+              <input type="text" id="hlth-med-name" readonly />
+            </label>
+            <label class="hlth-field">
+              <span>Purok / Contact</span>
+              <input type="text" id="hlth-med-contact" readonly />
+            </label>
+          </div>
+
+          <label class="hlth-field">
+            <span>Prescription / Reseta (if required)</span>
+            <input type="file" id="hlth-med-rx" accept="image/*,.pdf" />
+            <small class="hlth-hint" id="hlth-med-rx-note">Optional for OTC items; required for maintenance/antibiotics.</small>
+          </label>
+
+          <label class="hlth-checkbox-row">
+            <input type="checkbox" id="hlth-med-consent" required />
+            <span>For personal/household use only; not for resale or distribution.</span>
+          </label>
+
+          <div class="hlth-modal-actions">
+            <button type="button" class="hlth-secondary-btn" id="hlth-med-cancel">Cancel</button>
+            <button type="submit" class="hlth-primary-btn">Submit Request →</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="hlth-modal-backdrop" id="hlth-ayuda-modal" hidden>
+      <div class="hlth-modal" role="dialog" aria-modal="true" aria-labelledby="hlth-ayuda-modal-title">
+        <div class="hlth-modal-head">
+          <div>
+            <h2 id="hlth-ayuda-modal-title">Apply for Assistance / Ayuda</h2>
+            <p>Submit supporting documents for Barangay &amp; MSWDO review.</p>
+          </div>
+          <button type="button" class="hlth-modal-close" id="hlth-ayuda-close" aria-label="Close ayuda form">×</button>
+        </div>
+
+        <form class="hlth-form" id="hlth-ayuda-form">
+          <div class="hlth-form-grid">
+            <label class="hlth-field">
+              <span>Assistance Type *</span>
+              <select id="hlth-ayuda-type" required>
+                <option value="Medical">Medical / Hospitalization</option>
+                <option value="Burial">Burial Assistance</option>
+                <option value="Crisis">Crisis / Food Relief</option>
+                <option value="Senior/PWD">Senior / PWD Support</option>
+              </select>
+            </label>
+            <label class="hlth-field">
+              <span>Estimated Need (₱)</span>
+              <input type="number" id="hlth-ayuda-amount" min="0" step="100" placeholder="e.g., 3000" />
+            </label>
+          </div>
+
+          <label class="hlth-field">
+            <span>Case Summary / Reason *</span>
+            <textarea id="hlth-ayuda-reason" rows="3" placeholder="Briefly describe the situation and beneficiary details..." required></textarea>
+          </label>
+
+          <label class="hlth-field">
+            <span>Supporting Documents (ID, Certificate, Medical Abstract)</span>
+            <input type="file" id="hlth-ayuda-docs" accept="image/*,.pdf" multiple />
+          </label>
+
+          <div class="hlth-modal-actions">
+            <button type="button" class="hlth-secondary-btn" id="hlth-ayuda-cancel">Cancel</button>
+            <button type="submit" class="hlth-primary-btn">Submit Application →</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="hlth-modal-backdrop" id="hlth-qr-modal" hidden>
+      <div class="hlth-modal hlth-qr-modal" role="dialog" aria-modal="true" aria-labelledby="hlth-qr-modal-title">
+        <div class="hlth-modal-head">
+          <div>
+            <h2 id="hlth-qr-modal-title">OTC Claim Pass QR</h2>
+            <p id="hlth-qr-subtitle">Present this QR code at the Barangay Desk for verification.</p>
+          </div>
+          <button type="button" class="hlth-modal-close" id="hlth-qr-close" aria-label="Close QR pass">×</button>
+        </div>
+
+        <div class="hlth-qr-stage">
+          <div class="hlth-qr-frame">
+            <canvas id="hlth-qr-canvas" width="220" height="220" aria-label="Claim QR Code"></canvas>
+          </div>
+          <div class="hlth-qr-ref" id="hlth-qr-ref">REF-CODE</div>
+          <div class="hlth-qr-meta" id="hlth-qr-meta">Record details</div>
+          <div class="hlth-qr-payload" id="hlth-qr-payload">KB|...</div>
+        </div>
+
+        <div class="hlth-modal-actions">
+          <button type="button" class="hlth-secondary-btn" id="hlth-qr-copy">Copy Code</button>
+          <button type="button" class="hlth-primary-btn" id="hlth-qr-download">Download QR</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="hlth-toast" id="hlth-toast" role="status" aria-live="polite" hidden></div>
+  </div>
+
+  <script src="../../shared/auth.js"></script>
+  <script src="./health.js"></script>
+</body>
+</html>
