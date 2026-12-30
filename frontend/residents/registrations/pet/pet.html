@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pet Registration</title>
+    <link rel="stylesheet" href="./pet.css" />
+  </head>
+  <body>
+    <div class="reg-workspace">
+      <div class="reg-card">
+        <div class="reg-form-head">
+          <h2>Pet Registration</h2>
+          <span class="reg-badge" id="pet-step-badge">STEP 1 OF 4</span>
+        </div>
+
+        <div class="pet-stepper" role="tablist">
+          <button type="button" class="pet-step-btn is-active" data-pet-step-btn="1"><span class="pet-step-num">1</span><span>Owner</span></button>
+          <button type="button" class="pet-step-btn" data-pet-step-btn="2"><span class="pet-step-num">2</span><span>Pet Info</span></button>
+          <button type="button" class="pet-step-btn" data-pet-step-btn="3"><span class="pet-step-num">3</span><span>Registry</span></button>
+          <button type="button" class="pet-step-btn" data-pet-step-btn="4"><span class="pet-step-num">4</span><span>Vaccines</span></button>
+        </div>
+
+        <form id="reg-pet-form">
+          <div data-pet-step="1">
+            <div class="reg-grid-2">
+              <label class="reg-field">
+                <span>Date of Registration</span>
+                <input class="reg-input reg-input-locked" id="pet-reg-date" type="date" readonly aria-disabled="true" />
+              </label>
+              <label class="reg-field">
+                <span>Pet ID Tag No.</span>
+                <input class="reg-input reg-input-locked" id="pet-tag-no" type="text" value="PET-2026-0001" readonly aria-disabled="true" />
+              </label>
+              <label class="reg-field"><span>Owner Last Name</span><input class="reg-input" id="pet-owner-last" type="text" placeholder="e.g. Dela Cruz" required /></label>
+              <label class="reg-field"><span>Owner First Name</span><input class="reg-input" id="pet-owner-first" type="text" placeholder="e.g. Juan" required /></label>
+              <label class="reg-field"><span>Owner Middle Name</span><input class="reg-input" id="pet-owner-middle" type="text" placeholder="e.g. Santos" /></label>
+              <label class="reg-field"><span>Suffix</span><input class="reg-input" id="pet-owner-suffix" type="text" placeholder="e.g. Jr., III" /></label>
+              <label class="reg-field"><span>Date of Birth</span><input class="reg-input" id="pet-owner-dob" type="date" /></label>
+              <label class="reg-field"><span>Gender</span><select class="reg-input" id="pet-owner-gender"><option value="M">M</option><option value="F">F</option></select></label>
+              <label class="reg-field"><span>Contact No.</span><input class="reg-input" id="pet-owner-contact" type="text" placeholder="e.g. 09170000000" /></label>
+              <label class="reg-field"><span>Email</span><input class="reg-input" id="pet-owner-email" type="email" placeholder="e.g. resident@example.com" /></label>
+              <label class="reg-field"><span>House / Sitio / Purok</span><input class="reg-input" id="pet-owner-purok" type="text" placeholder="e.g. Purok 1, Sample St." /></label>
+              <label class="reg-field"><span>Barangay</span><input class="reg-input" id="pet-owner-barangay" type="text" placeholder="e.g. Barangay 1" /></label>
+              <label class="reg-field reg-span-2"><span>Municipality / City</span><input class="reg-input" id="pet-owner-city" type="text" placeholder="e.g. Sample City" /></label>
+            </div>
+          </div>
+
+          <div data-pet-step="2" hidden>
+            <div class="reg-grid-2">
+              <label class="reg-field"><span>Pet Name</span><input class="reg-input" id="pet-name" type="text" placeholder="e.g. Bantay" required /></label>
+              <label class="reg-field"><span>Date of Birth</span><input class="reg-input" id="pet-dob" type="date" /></label>
+              <label class="reg-field"><span>Species</span><select class="reg-input" id="pet-species"><option value="Canine">Canine</option><option value="Feline">Feline</option></select></label>
+              <label class="reg-field"><span>Breed</span><input class="reg-input" id="pet-breed" type="text" placeholder="e.g. Aspin / Puspin" /></label>
+              <label class="reg-field"><span>Sex</span><select class="reg-input" id="pet-sex"><option value="Male">Male</option><option value="Female">Female</option></select></label>
+              <label class="reg-field"><span>Color / Markings</span><input class="reg-input" id="pet-color" type="text" placeholder="e.g. Brown with white paws" /></label>
+              <label class="reg-field"><span>Habitat / Origin</span><select class="reg-input" id="pet-habitat"><option value="Local">Local</option><option value="Caged">Caged</option><option value="Leashed">Leashed</option><option value="House only">House only</option><option value="Free roaming">Free roaming</option><option value="Others">Others</option></select></label>
+              <label class="reg-field"><span>Specify Origin</span><input class="reg-input" id="pet-origin" type="text" placeholder="e.g. Adopted from neighbor" /></label>
+              <label class="reg-field reg-span-2"><span>Reproductive Status</span><select class="reg-input" id="pet-repro"><option value="Intact">Intact</option><option value="Spayed (Laygit)">Spayed (Laygit)</option><option value="Castrated (Kapon)">Castrated (Kapon)</option></select></label>
+            </div>
+          </div>
+
+          <div data-pet-step="3" hidden>
+            <div class="reg-subhead-row">
+              <div>
+                <h3 class="reg-subhead" style="margin:0;border:0;padding:0;">Registration History</h3>
+                <p class="pet-section-hint">Input previous registrations if any; leave blank if none.</p>
+              </div>
+              <button type="button" class="reg-btn reg-btn-soft" id="pet-add-reg-row-btn">+ Add Row</button>
+            </div>
+            <div id="pet-reg-rows-container" class="pet-vax-inputs"></div>
+            <label class="reg-field" style="margin-top:12px;">
+              <span>Upload Document for Proof (Previous Registration / OR)</span>
+              <input class="reg-input" id="pet-reg-proof-file" type="file" accept="image/*,.pdf" />
+              <span class="pet-file-meta" id="pet-reg-proof-name">No proof uploaded yet (optional).</span>
+            </label>
+          </div>
+
+          <div data-pet-step="4" hidden>
+            <div class="reg-subhead-row">
+              <div>
+                <h3 class="reg-subhead" style="margin:0;border:0;padding:0;">Rabies Vaccination</h3>
+                <p class="pet-section-hint">Input previous rabies vaccinations if any; leave blank if none.</p>
+              </div>
+              <button type="button" class="reg-btn reg-btn-soft" id="pet-add-vaccine-btn">+ Add Vaccine</button>
+            </div>
+            <div id="pet-vaccines-container" class="pet-vax-inputs"></div>
+            <label class="reg-field" style="margin-top:12px;">
+              <span>Upload Document for Proof (Vaccination Card / Vet Cert)</span>
+              <input class="reg-input" id="pet-vax-proof-file" type="file" accept="image/*,.pdf" />
+              <span class="pet-file-meta" id="pet-vax-proof-name">No proof uploaded yet (optional).</span>
+            </label>
+          </div>
+
+          <div class="reg-form-actions reg-wizard-actions">
+            <button type="button" class="reg-btn reg-btn-soft" id="pet-step-prev" hidden>&larr; Previous</button>
+            <button type="button" class="reg-btn reg-btn-primary" id="pet-step-next">Next &rarr;</button>
+            <button type="button" class="reg-btn reg-btn-primary" id="pet-open-submit-modal-btn" hidden>Review &amp; Submit Registration</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="reg-card reg-preview-card">
+        <div class="reg-preview-head">
+          <h3>Live Form Preview</h3>
+          <div class="reg-preview-controls">
+            <div class="reg-page-switcher" id="pet-page-switcher"></div>
+            <span class="reg-badge" id="pet-preview-badge">PAGE 1 OF 2</span>
+            <button type="button" class="reg-btn reg-btn-soft" id="pet-full-preview-btn" style="padding:5px 10px;font-size:11px;">See Full Preview</button>
+          </div>
+        </div>
+        <div class="reg-preview-sheet" id="pet-preview-body"></div>
+      </div>
+    </div>
+
+    <div class="pet-modal-backdrop" id="pet-full-preview-modal" hidden>
+      <div class="pet-modal-card pet-modal-wide">
+        <div class="pet-modal-head">
+          <div>
+            <h3 style="margin:0;">Full Size Preview — Pet Registration</h3>
+            <p class="pet-modal-sub">Mas malaking view para madaling mabasa ng seniors o may malabong mata.</p>
+          </div>
+          <div class="reg-preview-controls">
+            <div class="reg-page-switcher" id="pet-modal-page-switcher"></div>
+            <button type="button" class="reg-btn reg-btn-soft" id="pet-full-preview-close">Close</button>
+          </div>
+        </div>
+        <div class="pet-full-preview-sheet" id="pet-full-preview-body"></div>
+      </div>
+    </div>
+
+    <div class="pet-modal-backdrop" id="pet-confirm-modal" hidden>
+      <div class="pet-modal-card">
+        <div class="pet-modal-head">
+          <div>
+            <h3 style="margin:0;">Double-Check Before Submitting</h3>
+            <p class="pet-modal-sub">Pakisuri ang iyong Pet Registration preview bago mag-submit.</p>
+          </div>
+          <button type="button" class="reg-btn reg-btn-soft" id="pet-confirm-close">Close</button>
+        </div>
+        <div class="pet-full-preview-sheet" id="pet-confirm-preview-body"></div>
+        <div class="pet-confirm-proof-box" id="pet-confirm-proof-summary"></div>
+        <div class="pet-modal-actions">
+          <button type="button" class="reg-btn reg-btn-soft" id="pet-confirm-back">Back to Edit</button>
+          <button type="button" class="reg-btn reg-btn-primary" id="pet-confirm-submit-btn">Submit Pet Registration</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="./pet.js"></script>
+  </body>
+</html>

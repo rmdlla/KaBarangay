@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Volunteer &amp; SK Registration</title>
+    <link rel="stylesheet" href="./volunteer.css" />
+  </head>
+  <body>
+    <div class="reg-workspace">
+      <div class="reg-card">
+        <div class="reg-form-head">
+          <h2>Volunteer &amp; SK Sign-Up</h2>
+          <span class="reg-badge" id="vol-step-badge">PAGE 1 OF 2</span>
+        </div>
+
+        <div class="vol-req-banner" role="note" aria-label="Volunteer & SK Requirements">
+          <div class="vol-req-banner-title">Requirements Reminder</div>
+          <div class="vol-req-banner-list">
+            <span>1. Valid ID / Proof of Residency (Barangay ID, School ID, National ID, or Voter's Stub)</span>
+            <span>2. 2x2 ID Photo (optional for preview)</span>
+            <span>3. Parental / Guardian Consent (required only for SK / KK minors aged 15–17)</span>
+            <span>4. First Aid / Training Certificate (optional, for Health / DRR volunteers)</span>
+          </div>
+        </div>
+
+        <div class="vol-stepper" role="tablist">
+          <button type="button" class="vol-step-btn is-active" data-vol-step-btn="1">
+            <span class="vol-step-num">1</span>
+            <span>Category &amp; Personal Info</span>
+          </button>
+          <button type="button" class="vol-step-btn" data-vol-step-btn="2">
+            <span class="vol-step-num">2</span>
+            <span>Specific Details &amp; Uploads</span>
+          </button>
+        </div>
+
+        <form id="reg-vol-form">
+          <div data-vol-step="1">
+            <div class="reg-grid-2">
+              <label class="reg-field reg-span-2">
+                <span>Select Main Category *</span>
+                <select class="reg-input" id="vol-category" required>
+                  <option value="">— Choose a Volunteer / SK Category —</option>
+                  <option value="HLT">Health &amp; Blood Donation (Red Cross &amp; BHW Support)</option>
+                  <option value="DRR">Disaster, Safety &amp; Peacekeeping</option>
+                  <option value="ENV">Bayanihan, Environment &amp; Infrastructure</option>
+                  <option value="EDU">Education, Social Welfare &amp; Livelihood</option>
+                  <option value="EVT">Events, Logistics &amp; Media</option>
+                  <option value="SKK">Sangguniang Kabataan (SK / KK Registry — Ages 15–30)</option>
+                </select>
+              </label>
+
+              <div class="reg-span-2 vol-gate-hint" id="vol-cat-hint">
+                Pumili muna ng <strong>Main Category</strong> para lumabas ang sub-categories at form.
+              </div>
+
+              <div class="reg-span-2" id="vol-after-cat-wrap" hidden>
+                <div class="reg-grid-2">
+                  <label class="reg-field">
+                    <span>Registration No. (Auto-generated)</span>
+                    <input class="reg-input reg-input-locked" id="vol-reg-no" type="text" placeholder="Auto" readonly aria-disabled="true" />
+                  </label>
+                  <label class="reg-field">
+                    <span>Date</span>
+                    <input class="reg-input reg-input-locked" id="vol-date" type="date" readonly aria-disabled="true" />
+                  </label>
+
+                  <div class="reg-field reg-span-2" id="vol-subprog-wrap" hidden>
+                    <span>Select Program(s) / Committee(s) Under This Category *</span>
+                    <div class="vol-check-grid" id="vol-subprog-list"></div>
+                  </div>
+
+                  <div class="reg-span-2 vol-gate-hint" id="vol-subprog-hint">
+                    Pumili ng kahit isang <strong>Sub-Category / Program</strong> sa taas para lumabas ang fill-up form.
+                  </div>
+
+                  <div class="reg-span-2" id="vol-after-subprog-wrap" hidden>
+                    <div class="reg-grid-2">
+                      <label class="reg-field reg-span-2">
+                        <span>Upload 2" x 2" ID Photo (Optional)</span>
+                        <input class="reg-input" id="vol-photo-file" type="file" accept="image/*" />
+                      </label>
+
+                      <label class="reg-field"><span>Last Name *</span><input class="reg-input" id="vol-last-name" type="text" placeholder="e.g. Dela Cruz" required /></label>
+                      <label class="reg-field"><span>First Name *</span><input class="reg-input" id="vol-first-name" type="text" placeholder="e.g. Juan" required /></label>
+                      <label class="reg-field"><span>Middle Name</span><input class="reg-input" id="vol-middle-name" type="text" placeholder="e.g. Santos" /></label>
+                      <label class="reg-field">
+                        <span>Suffix</span>
+                        <select class="reg-input" id="vol-suffix">
+                          <option value="">None</option>
+                          <option value="Jr.">Jr.</option>
+                          <option value="Sr.">Sr.</option>
+                          <option value="II">II</option>
+                          <option value="III">III</option>
+                          <option value="IV">IV</option>
+                        </select>
+                      </label>
+
+                      <label class="reg-field"><span>Date of Birth *</span><input class="reg-input" id="vol-dob" type="date" required /></label>
+                      <label class="reg-field">
+                        <span>Age (Auto-computed)</span>
+                        <input class="reg-input reg-input-locked" id="vol-age" type="number" placeholder="Auto" readonly aria-disabled="true" />
+                      </label>
+                      <div class="reg-span-2 vol-age-alert" id="vol-age-alert" hidden></div>
+
+                      <label class="reg-field">
+                        <span>Sex *</span>
+                        <select class="reg-input" id="vol-sex" required>
+                          <option value="">Select Sex</option>
+                          <option value="Male">Male</option>
+                          <option value="Female">Female</option>
+                        </select>
+                      </label>
+                      <label class="reg-field">
+                        <span>Civil Status *</span>
+                        <select class="reg-input" id="vol-civil" required>
+                          <option value="">Select Civil Status</option>
+                          <option value="Single">Single</option>
+                          <option value="Married">Married</option>
+                          <option value="Widowed">Widowed</option>
+                          <option value="Separated">Separated</option>
+                        </select>
+                      </label>
+
+                      <label class="reg-field reg-span-2"><span>House No. / Street / Purok / Sitio *</span><input class="reg-input" id="vol-address" type="text" placeholder="e.g. 123 Rizal St., Purok 2" required /></label>
+                      <label class="reg-field"><span>Years of Residency *</span><input class="reg-input" id="vol-residency" type="number" min="0" max="120" placeholder="e.g. 5" /></label>
+                      <label class="reg-field"><span>Mobile Number *</span><input class="reg-input" id="vol-mobile" type="text" placeholder="e.g. 0917 000 0000" required /></label>
+                      <label class="reg-field"><span>Email Address</span><input class="reg-input" id="vol-email" type="email" placeholder="e.g. juan@email.com" /></label>
+                      <label class="reg-field"><span>Facebook Name / Messenger Link *</span><input class="reg-input" id="vol-fb" type="text" placeholder="e.g. fb.com/juandelacruz" /></label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div data-vol-step="2" hidden>
+            <div class="reg-grid-2">
+              <div class="reg-span-2 vol-gate-hint" id="vol-step2-hint">
+                Pumili muna ng <strong>Main Category</strong> at <strong>Sub-Category</strong> sa Page 1 para lumabas ang mga kailangang details.
+              </div>
+
+              <div class="reg-span-2" id="vol-step2-body" hidden>
+                <div class="reg-grid-2">
+                  <div class="reg-span-2 vol-sec-title">Emergency Contact Information</div>
+                  <label class="reg-field reg-span-2"><span>Emergency Contact Full Name *</span><input class="reg-input" id="vol-emerg-name" type="text" placeholder="e.g. Maria Dela Cruz" /></label>
+                  <label class="reg-field">
+                    <span>Relationship *</span>
+                    <select class="reg-input" id="vol-emerg-rel">
+                      <option value="">Select Relationship</option>
+                      <option value="Parent">Parent</option>
+                      <option value="Spouse">Spouse</option>
+                      <option value="Sibling">Sibling</option>
+                      <option value="Guardian">Guardian</option>
+                      <option value="Relative">Relative</option>
+                      <option value="Friend">Friend</option>
+                    </select>
+                  </label>
+                  <label class="reg-field"><span>Emergency Contact Number *</span><input class="reg-input" id="vol-emerg-phone" type="text" placeholder="e.g. 0918 000 0000" /></label>
+
+                  <div class="reg-span-2 vol-conditional-box" id="vol-cat-fields-wrap">
+                    <div class="vol-sec-title" id="vol-cat-fields-title">Category-Specific Details</div>
+                    <div class="reg-grid-2" id="vol-cat-fields-body"></div>
+                  </div>
+
+                  <div class="reg-span-2 vol-sec-title">Verification &amp; Uploads</div>
+                  <label class="reg-field reg-span-2">
+                    <span>Upload Valid ID / Proof of Residency / Certificates (Multiple files allowed)</span>
+                    <input class="reg-input" id="vol-req-files" type="file" accept="image/*,.pdf" multiple />
+                    <span class="vol-file-meta" id="vol-req-file-meta">No files uploaded yet.</span>
+                    <div class="vol-file-list" id="vol-req-file-list"></div>
+                  </label>
+
+                  <label class="reg-field reg-span-2" id="vol-parental-consent-wrap" hidden>
+                    <span>Parental / Guardian Consent Upload (Required for SK Minors 15–17)</span>
+                    <input class="reg-input" id="vol-consent-file" type="file" accept="image/*,.pdf" />
+                    <span class="vol-file-meta" id="vol-consent-file-meta">No consent file uploaded yet.</span>
+                  </label>
+
+                  <div class="reg-span-2 vol-sig-card">
+                    <div class="vol-sec-title" style="border-top:0;padding-top:0;margin-bottom:8px;">Applicant Signature Over Printed Name</div>
+                    <div class="reg-grid-2">
+                      <label class="reg-field reg-span-2">
+                        <span>Printed Name (Auto-filled from Personal Info, editable)</span>
+                        <input class="reg-input" id="vol-printed-name" type="text" placeholder="e.g. JUAN SANTOS DELA CRUZ" />
+                      </label>
+                      <label class="reg-field reg-span-2">
+                        <span>Upload Signature Image (White Background — auto-erased to transparent)</span>
+                        <input class="reg-input" id="vol-sig-file" type="file" accept="image/*" />
+                      </label>
+                      <label class="reg-field reg-span-2">
+                        <span class="vol-sig-slider-lbl">
+                          <span>Background Eraser Sensitivity</span>
+                          <strong id="vol-sig-threshold-val">215</strong>
+                        </span>
+                        <input type="range" id="vol-sig-threshold" min="120" max="250" value="215" />
+                      </label>
+                      <div class="reg-span-2 vol-sig-preview-wrap" id="vol-sig-preview-wrap" hidden>
+                        <div class="vol-sig-preview-box">
+                          <img id="vol-sig-preview-img" alt="Transparent Signature Preview" />
+                        </div>
+                        <button type="button" class="reg-btn reg-btn-soft" id="vol-sig-clear-btn">Remove Signature</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="vol-privacy-box reg-span-2">
+                    <input type="checkbox" id="vol-privacy-consent" required />
+                    <label for="vol-privacy-consent">
+                      I certify that the information provided is true and correct, and I consent to the collection and processing of my personal data by the Barangay in accordance with the
+                      <button type="button" class="vol-link-btn" id="vol-privacy-modal-btn">Data Privacy Act of 2012 (RA 10173)</button>.
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="reg-form-actions reg-wizard-actions">
+            <button type="button" class="reg-btn reg-btn-soft" id="vol-step-prev" hidden>&larr; Previous</button>
+            <button type="button" class="reg-btn reg-btn-primary" id="vol-step-next">Next &rarr;</button>
+            <button type="button" class="reg-btn reg-btn-primary" id="vol-open-submit-modal-btn" hidden>Review &amp; Submit Application</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="reg-card reg-preview-card">
+        <div class="reg-preview-head">
+          <h3>Live Form Preview</h3>
+          <div class="reg-preview-controls">
+            <span class="reg-badge" id="vol-preview-badge">SELECT CATEGORY</span>
+            <button type="button" class="reg-btn reg-btn-soft" id="vol-full-preview-btn" style="padding:5px 10px;font-size:11px;">See Full Preview</button>
+          </div>
+        </div>
+        <div class="reg-preview-sheet" id="vol-preview-body"></div>
+      </div>
+    </div>
+
+    <div class="vol-modal-backdrop" id="vol-privacy-modal" hidden>
+      <div class="vol-modal-card vol-modal-compact">
+        <div class="vol-modal-head">
+          <div>
+            <h3 style="margin:0;">Data Privacy Act of 2012 (RA 10173)</h3>
+            <p class="vol-modal-sub">Barangay &amp; SK Registration Privacy Notice</p>
+          </div>
+          <button type="button" class="reg-btn reg-btn-soft" id="vol-privacy-close">Close</button>
+        </div>
+        <div class="vol-modal-scroll vol-privacy-body">
+          <p><strong>1. Purpose of Collection:</strong> Ginagamit ang iyong personal info, contact details, ID/attachments, at e-signature para sa beripikasyon, roster management, emergency coordination, at SK/KK profiling ng barangay.</p>
+          <p><strong>2. Data Shared &amp; Authorized Access:</strong> Eksklusibo lang sa authorized Barangay Officials, BHW/BDRRMC coordinators, at SK Secretariat (at kaukulang partner agency kung may consent, gaya ng Red Cross/NYC).</p>
+          <p><strong>3. Retention &amp; Security:</strong> Naka-encrypt/restricted ang records at itinatago lang ayon sa retention policy at applicable government guidelines. May <code>DRAFT</code> watermark ang preview habang hindi pa naka-submit.</p>
+          <p><strong>4. Your Rights as Data Subject:</strong> May karapatan kang mag-request ng access, correction, withdrawal ng consent, o complaint sa National Privacy Commission (NPC) Philippines.</p>
+          <p><strong>5. Official Reference:</strong> <a href="https://privacy.gov.ph/data-privacy-act/" target="_blank" rel="noopener noreferrer">National Privacy Commission — RA 10173 Overview</a></p>
+        </div>
+        <div class="vol-modal-actions">
+          <button type="button" class="reg-btn reg-btn-primary" id="vol-privacy-agree-btn">I Understand &amp; Agree</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="vol-modal-backdrop" id="vol-full-preview-modal" hidden>
+      <div class="vol-modal-card vol-modal-wide">
+        <div class="vol-modal-head">
+          <div>
+            <h3 style="margin:0;" id="vol-full-modal-title">Full Size Preview — Volunteer / SK Form</h3>
+            <p class="vol-modal-sub">Mas malaking view ng napiling category template bago mag-submit.</p>
+          </div>
+          <button type="button" class="reg-btn reg-btn-soft" id="vol-full-preview-close">Close</button>
+        </div>
+        <div class="vol-modal-scroll">
+          <div class="vol-full-preview-sheet" id="vol-full-preview-body"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="vol-modal-backdrop" id="vol-confirm-modal" hidden>
+      <div class="vol-modal-card">
+        <div class="vol-modal-head">
+          <div>
+            <h3 style="margin:0;">Double-Check Before Submitting</h3>
+            <p class="vol-modal-sub">Pakisuri ang iyong form preview at uploaded requirements bago mag-submit.</p>
+          </div>
+          <button type="button" class="reg-btn reg-btn-soft" id="vol-confirm-close">Close</button>
+        </div>
+        <div class="vol-modal-scroll">
+          <div class="vol-full-preview-sheet" id="vol-confirm-preview-body"></div>
+        </div>
+        <div class="vol-confirm-proof-box" id="vol-confirm-proof-summary"></div>
+        <div class="vol-modal-actions">
+          <button type="button" class="reg-btn reg-btn-soft" id="vol-confirm-back">Back to Edit</button>
+          <button type="button" class="reg-btn reg-btn-primary" id="vol-confirm-submit-btn">Submit Application</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="./volunteer.js"></script>
+  </body>
+</html>

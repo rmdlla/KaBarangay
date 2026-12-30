@@ -7,6 +7,7 @@ from fastapi.staticfiles import StaticFiles
 from app.api.routes.admin import router as admin_router
 from app.api.routes.auth import router as auth_router
 from app.api.routes.booking import router as booking_router
+from app.api.routes.community import router as community_router
 from app.api.routes.document_requests import router as document_requests_router
 from app.api.routes.health import router as health_router
 from app.api.routes.lupon import router as lupon_router
@@ -35,6 +36,7 @@ app.include_router(health_router, prefix="/api")
 app.include_router(auth_router, prefix="/api")
 app.include_router(admin_router, prefix="/api")
 app.include_router(user_router, prefix="/api")
+app.include_router(community_router, prefix="/api")
 app.include_router(document_requests_router, prefix="/api")
 app.include_router(lupon_router, prefix="/api")
 app.include_router(reports_router, prefix="/api")

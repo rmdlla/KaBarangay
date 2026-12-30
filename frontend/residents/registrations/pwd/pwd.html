@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PWD Registration</title>
+    <link rel="stylesheet" href="./pwd.css" />
+  </head>
+  <body>
+    <div class="reg-workspace">
+      <div class="reg-card">
+        <div class="reg-form-head">
+          <h2>PWD Registration</h2>
+          <span class="reg-badge" id="pwd-step-badge">PAGE 1 OF 2</span>
+        </div>
+
+        <div class="pwd-req-banner" role="note" aria-label="PWD ID Requirements">
+          <div class="pwd-req-banner-title">PWD ID Requirements (Highlighted Reminder)</div>
+          <div class="pwd-req-banner-list">
+            <span>1. Certificate on Disability / Abstract (for non-apparent disability)</span>
+            <span>2. Brgy. Clearance / Indigency</span>
+            <span>3. 2 pcs. 2x2 ID Picture</span>
+            <span>4. Signature / Thumbmark (marker pen on bond paper)</span>
+            <span>5. Authorization Letter (if applicable)</span>
+          </div>
+        </div>
+
+        <div class="pwd-stepper" role="tablist">
+          <button type="button" class="pwd-step-btn is-active" data-pwd-step-btn="1"><span class="pwd-step-num">1</span><span>Personal, Address &amp; Status</span></button>
+          <button type="button" class="pwd-step-btn" data-pwd-step-btn="2"><span class="pwd-step-num">2</span><span>Work, Gov IDs, Family &amp; Uploads</span></button>
+        </div>
+
+        <form id="reg-pwd-form">
+          <div data-pwd-step="1">
+            <div class="reg-grid-2">
+              <label class="reg-field">
+                <span>Registration No.</span>
+                <input class="reg-input reg-input-locked" id="pwd-reg-no" type="text" placeholder="PWD-2026-0001" readonly aria-disabled="true" />
+              </label>
+              <label class="reg-field">
+                <span>Date</span>
+                <input class="reg-input reg-input-locked" id="pwd-date" type="date" readonly aria-disabled="true" />
+              </label>
+              <label class="reg-field reg-span-2">
+                <span>Upload 2" x 2" ID Photo</span>
+                <input class="reg-input" id="pwd-photo-file" type="file" accept="image/*" />
+              </label>
+              <label class="reg-field"><span>Last Name</span><input class="reg-input" id="pwd-last-name" type="text" placeholder="e.g. Dela Cruz" required /></label>
+              <label class="reg-field"><span>First Name</span><input class="reg-input" id="pwd-first-name" type="text" placeholder="e.g. Juan" required /></label>
+              <label class="reg-field reg-span-2"><span>Middle Name</span><input class="reg-input" id="pwd-middle-name" type="text" placeholder="e.g. Santos" /></label>
+
+              <label class="reg-field">
+                <span>Type of Disability</span>
+                <select class="reg-input" id="pwd-disability-type">
+                  <option value="">Select Type of Disability</option>
+                  <option value="Psychosocial Disability">Psychosocial Disability</option>
+                  <option value="Visual Disability">Visual Disability</option>
+                  <option value="Orthopedic (Musculoskeletal) Disability">Orthopedic (Musculoskeletal) Disability</option>
+                  <option value="Mental Disability">Mental Disability</option>
+                  <option value="Learning Disability">Learning Disability</option>
+                  <option value="Speech Impairment">Speech Impairment</option>
+                  <option value="Hearing Disability">Hearing Disability</option>
+                </select>
+              </label>
+              <label class="reg-field"><span>Specific Ailment</span><input class="reg-input" id="pwd-ailment" type="text" placeholder="e.g. Scoliosis / N/A" /></label>
+
+              <label class="reg-field reg-span-2"><span>House No. and Street</span><input class="reg-input" id="pwd-addr-house" type="text" placeholder="e.g. 123 Rizal St." /></label>
+              <label class="reg-field"><span>Barangay</span><input class="reg-input" id="pwd-addr-brgy" type="text" placeholder="e.g. Brgy. San Diego" /></label>
+              <label class="reg-field"><span>Municipality</span><input class="reg-input" id="pwd-addr-muni" type="text" placeholder="e.g. San Pablo City" /></label>
+              <label class="reg-field"><span>Province</span><input class="reg-input" id="pwd-addr-prov" type="text" placeholder="e.g. Laguna" /></label>
+              <label class="reg-field"><span>Region</span><input class="reg-input" id="pwd-addr-region" type="text" placeholder="e.g. Region IV-A" /></label>
+
+              <label class="reg-field"><span>Tel Nos.</span><input class="reg-input" id="pwd-tel" type="text" placeholder="e.g. (049) 562-0000" /></label>
+              <label class="reg-field"><span>Mobile No.</span><input class="reg-input" id="pwd-contact" type="text" placeholder="e.g. 0917 000 0000" /></label>
+              <label class="reg-field reg-span-2"><span>Email Address</span><input class="reg-input" id="pwd-email" type="email" placeholder="e.g. juan.delacruz@email.com" /></label>
+              <label class="reg-field"><span>Date of Birth</span><input class="reg-input" id="pwd-dob" type="date" /></label>
+              <label class="reg-field"><span>Age</span><input class="reg-input" id="pwd-age" type="number" min="0" max="130" placeholder="e.g. 25" /></label>
+              <label class="reg-field">
+                <span>Sex</span>
+                <select class="reg-input" id="pwd-sex">
+                  <option value="">Select Sex</option>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                </select>
+              </label>
+              <label class="reg-field"><span>Nationality</span><input class="reg-input" id="pwd-nationality" type="text" placeholder="e.g. Filipino" /></label>
+              <label class="reg-field">
+                <span>Blood Type</span>
+                <select class="reg-input" id="pwd-blood">
+                  <option value="">Select Blood Type</option>
+                  <option value="O+">O+</option>
+                  <option value="O-">O-</option>
+                  <option value="A+">A+</option>
+                  <option value="A-">A-</option>
+                  <option value="B+">B+</option>
+                  <option value="B-">B-</option>
+                  <option value="AB+">AB+</option>
+                  <option value="AB-">AB-</option>
+                </select>
+              </label>
+              <label class="reg-field">
+                <span>Civil Status</span>
+                <select class="reg-input" id="pwd-civil">
+                  <option value="">Select Civil Status</option>
+                  <option value="Single">Single</option>
+                  <option value="Married">Married</option>
+                  <option value="Widow/er">Widow/er</option>
+                  <option value="Separated">Separated</option>
+                  <option value="Co-Habitation">Co-Habitation</option>
+                </select>
+              </label>
+
+              <label class="reg-field">
+                <span>Educational Status</span>
+                <select class="reg-input" id="pwd-educ">
+                  <option value="">Select Educational Status</option>
+                  <option value="Elementary">Elementary</option>
+                  <option value="Elementary Undergraduate">Elementary Undergraduate</option>
+                  <option value="High School">High School</option>
+                  <option value="High School Undergraduate">High School Undergraduate</option>
+                  <option value="College">College</option>
+                  <option value="College Undergraduate">College Undergraduate</option>
+                  <option value="Post Graduate">Post Graduate</option>
+                  <option value="Vocational">Vocational</option>
+                  <option value="None">None</option>
+                </select>
+              </label>
+              <label class="reg-field">
+                <span>Employment Status</span>
+                <select class="reg-input" id="pwd-employment">
+                  <option value="">Select Employment Status</option>
+                  <option value="Employed">Employed</option>
+                  <option value="Unemployed">Unemployed</option>
+                  <option value="Displaced Worker">Displaced Worker</option>
+                  <option value="Resigned">Resigned</option>
+                  <option value="Retired">Retired</option>
+                  <option value="Returning Overseas Filipino Worker">Returning Overseas Filipino Worker</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <div data-pwd-step="2" hidden>
+            <div class="reg-grid-2">
+              <label class="reg-field">
+                <span>Nature of Employer</span>
+                <select class="reg-input" id="pwd-employer-nature">
+                  <option value="">Select Nature of Employer</option>
+                  <option value="Private">Private</option>
+                  <option value="Government">Government</option>
+                </select>
+              </label>
+              <label class="reg-field">
+                <span>Type of Employment</span>
+                <select class="reg-input" id="pwd-employment-type">
+                  <option value="">Select Type of Employment</option>
+                  <option value="Contractual">Contractual</option>
+                  <option value="Permanent">Permanent</option>
+                  <option value="Self-Employed">Self-Employed</option>
+                  <option value="Seasonal">Seasonal</option>
+                </select>
+              </label>
+
+              <label class="reg-field reg-span-2">
+                <span>Type of Skill</span>
+                <select class="reg-input" id="pwd-skill-type">
+                  <option value="">Select Type of Skill</option>
+                  <option value="Officials of Government and Special Interest Organizations, Corporate Executives, Managers, Managing Proprietors and Supervisors">Officials of Government &amp; Special Interest Organizations / Executives / Managers</option>
+                  <option value="Professionals">Professionals</option>
+                  <option value="Technicians and Associate Professionals">Technicians and Associate Professionals</option>
+                  <option value="Farmers, Forestry Workers and Fishermen">Farmers, Forestry Workers and Fishermen</option>
+                  <option value="Traders and Related Workers">Traders and Related Workers</option>
+                  <option value="Others">Others</option>
+                </select>
+              </label>
+
+              <label class="reg-field"><span>SSS No.</span><input class="reg-input" id="pwd-sss" type="text" placeholder="e.g. 00-0000000-0" /></label>
+              <label class="reg-field"><span>GSIS No.</span><input class="reg-input" id="pwd-gsis" type="text" placeholder="e.g. 0000-0000000-0" /></label>
+              <label class="reg-field"><span>PhilHealth No.</span><input class="reg-input" id="pwd-philhealth" type="text" placeholder="e.g. 00-000000000-0" /></label>
+              <div class="pwd-inline-checks">
+                <label class="pwd-check-opt"><input type="checkbox" id="pwd-ph-member" /><span>PhilHealth Member</span></label>
+                <label class="pwd-check-opt"><input type="checkbox" id="pwd-ph-dependent" /><span>PhilHealth Member Dependent</span></label>
+              </div>
+
+              <label class="reg-field"><span>Organization Affiliated (Optional)</span><input class="reg-input" id="pwd-org-name" type="text" placeholder="e.g. Brgy. PWD Assoc." /></label>
+              <label class="reg-field"><span>Org Contact Person</span><input class="reg-input" id="pwd-org-contact-person" type="text" placeholder="e.g. Ana Reyes" /></label>
+              <label class="reg-field"><span>Org Office Address</span><input class="reg-input" id="pwd-org-addr" type="text" placeholder="e.g. Municipal Hall" /></label>
+              <label class="reg-field"><span>Org Tel Nos.</span><input class="reg-input" id="pwd-org-tel" type="text" placeholder="e.g. (049) 562-1111" /></label>
+
+              <label class="reg-field"><span>Tax Claimant Name</span><input class="reg-input" id="pwd-tax-name" type="text" placeholder="e.g. Juan Dela Cruz" /></label>
+              <label class="reg-field"><span>Tax Claimant TIN No.</span><input class="reg-input" id="pwd-tax-tin" type="text" placeholder="e.g. 000-000-000-000" /></label>
+
+              <label class="reg-field"><span>Father's Name (Last, First, Middle)</span><input class="reg-input" id="pwd-father-name" type="text" placeholder="e.g. Dela Cruz, Pedro, Santos" /></label>
+              <label class="reg-field"><span>Mother's Name (Last, First, Middle)</span><input class="reg-input" id="pwd-mother-name" type="text" placeholder="e.g. Reyes, Maria, Cruz" /></label>
+              <label class="reg-field"><span>Guardian's Name (Last, First, Middle)</span><input class="reg-input" id="pwd-guardian-name" type="text" placeholder="e.g. Cruz, Elena, Ramos" /></label>
+              <label class="reg-field"><span>Accomplished By</span><input class="reg-input" id="pwd-accomplished-by" type="text" placeholder="e.g. Applicant / Guardian" /></label>
+
+              <label class="reg-field"><span>In Case of Emergency — Contact Person</span><input class="reg-input" id="pwd-emerg-person" type="text" placeholder="e.g. Maria Dela Cruz" /></label>
+              <label class="reg-field"><span>In Case of Emergency — Contact Number/s</span><input class="reg-input" id="pwd-emerg-contact" type="text" placeholder="e.g. 0918 000 0000" /></label>
+
+              <label class="reg-field reg-span-2">
+                <span>Upload PWD ID Requirements (Multiple files allowed)</span>
+                <input class="reg-input" id="pwd-req-files" type="file" accept="image/*,.pdf" multiple />
+                <span class="pwd-file-meta" id="pwd-req-file-meta">No requirement files uploaded yet.</span>
+                <div class="pwd-file-list" id="pwd-req-file-list"></div>
+              </label>
+            </div>
+          </div>
+
+          <div class="reg-form-actions reg-wizard-actions">
+            <button type="button" class="reg-btn reg-btn-soft" id="pwd-step-prev" hidden>&larr; Previous</button>
+            <button type="button" class="reg-btn reg-btn-primary" id="pwd-step-next">Next &rarr;</button>
+            <button type="button" class="reg-btn reg-btn-primary" id="pwd-open-submit-modal-btn" hidden>Review &amp; Submit PWD Application</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="reg-card reg-preview-card">
+        <div class="reg-preview-head">
+          <h3>Live Form Preview</h3>
+          <div class="reg-preview-controls">
+            <span class="reg-badge">PWD · OFFICIAL TEMPLATE</span>
+            <button type="button" class="reg-btn reg-btn-soft" id="pwd-full-preview-btn" style="padding:5px 10px;font-size:11px;">See Full Preview</button>
+          </div>
+        </div>
+        <div class="reg-preview-sheet" id="pwd-preview-body"></div>
+      </div>
+    </div>
+
+    <div class="pwd-modal-backdrop" id="pwd-full-preview-modal" hidden>
+      <div class="pwd-modal-card pwd-modal-wide">
+        <div class="pwd-modal-head">
+          <div>
+            <h3 style="margin:0;">Full Size Preview — PWD Registry Form</h3>
+            <p class="pwd-modal-sub">Mas malaking view ng official template bago mag-submit.</p>
+          </div>
+          <button type="button" class="reg-btn reg-btn-soft" id="pwd-full-preview-close">Close</button>
+        </div>
+        <div class="pwd-modal-scroll">
+          <div class="pwd-full-preview-sheet" id="pwd-full-preview-body"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pwd-modal-backdrop" id="pwd-confirm-modal" hidden>
+      <div class="pwd-modal-card">
+        <div class="pwd-modal-head">
+          <div>
+            <h3 style="margin:0;">Double-Check Before Submitting</h3>
+            <p class="pwd-modal-sub">Pakisuri ang iyong PWD Registry Form preview bago mag-submit.</p>
+          </div>
+          <button type="button" class="reg-btn reg-btn-soft" id="pwd-confirm-close">Close</button>
+        </div>
+        <div class="pwd-modal-scroll">
+          <div class="pwd-full-preview-sheet" id="pwd-confirm-preview-body"></div>
+        </div>
+        <div class="pwd-confirm-proof-box" id="pwd-confirm-proof-summary"></div>
+        <div class="pwd-modal-actions">
+          <button type="button" class="reg-btn reg-btn-soft" id="pwd-confirm-back">Back to Edit</button>
+          <button type="button" class="reg-btn reg-btn-primary" id="pwd-confirm-submit-btn">Submit PWD Application</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="./pwd.js"></script>
+  </body>
+</html>

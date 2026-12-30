@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>KaBarangay — Registrations</title>
+    <link rel="stylesheet" href="./registrations.css" />
+  </head>
+  <body>
+    <header class="reg-header">
+      <div class="reg-header-inner">
+        <div class="reg-brand-group">
+          <img class="reg-emblem-img" src="../../assets/ph-seal.png" alt="PH Seal" onerror="this.style.display='none'" />
+          <span class="reg-brand-divider"></span>
+          <a class="reg-logo-link" href="../../index.html" aria-label="KaBarangay Home">
+            <img class="reg-logo-img" src="../../assets/kb-logo.png" alt="KB" onload="this.nextElementSibling.classList.remove('is-visible')" onerror="this.style.display='none';this.nextElementSibling.classList.add('is-visible')" />
+            <span class="reg-logo-fallback is-visible">KB</span>
+          </a>
+          <div class="reg-brand-copy">
+            <div class="reg-brand-row">
+              <h1 class="reg-title">KaBarangay</h1>
+              <span class="reg-header-chip">Registrations Portal</span>
+            </div>
+            <p class="reg-subtitle">Senior (OSCA) · PWD · Pet Registry · Volunteer &amp; SK Sign-ups</p>
+          </div>
+        </div>
+
+        <div class="reg-header-actions">
+          <a class="reg-greeting-pill" href="../../index.html#residents">
+            <span class="reg-greeting-main" id="reg-user-name">Resident</span>
+            <span class="reg-greeting-sub" id="reg-user-meta">(Pending Verification)</span>
+          </a>
+          <button type="button" class="reg-avatar-btn" id="reg-avatar-btn" aria-label="Resident Profile">
+            <img class="reg-avatar-img" id="reg-user-avatar-img" alt="Avatar" hidden />
+            <span class="reg-avatar-initials" id="reg-user-avatar-initials">KB</span>
+          </button>
+          <a class="reg-portal-btn" href="../../index.html">Back to Portal</a>
+        </div>
+      </div>
+    </header>
+
+    <nav class="reg-tabbar" aria-label="Registration Tabs">
+      <div class="reg-tabbar-inner">
+        <button type="button" class="reg-tab is-active" data-reg-tab="my-registration" role="tab" aria-selected="true">My Registration</button>
+        <button type="button" class="reg-tab" data-reg-tab="volunteer" role="tab" aria-selected="false">Volunteer</button>
+        <button type="button" class="reg-tab" data-reg-tab="senior" role="tab" aria-selected="false">Senior (OSCA)</button>
+        <button type="button" class="reg-tab" data-reg-tab="pwd" role="tab" aria-selected="false">PWD</button>
+        <button type="button" class="reg-tab" data-reg-tab="pet" role="tab" aria-selected="false">Pet Registry</button>
+      </div>
+    </nav>
+
+    <main class="reg-main">
+      <section class="reg-module-shell" id="reg-module-shell" hidden>
+        <iframe id="reg-module-frame" class="reg-module-frame" src="./senior/senior.html" title="Registration Module"></iframe>
+      </section>
+
+      <section class="reg-my-view" id="reg-my-view">
+        <section class="reg-kpi-grid" aria-label="Registration Type Filters">
+          <button type="button" class="reg-kpi-card" data-kpi-type="pet">
+            <span class="reg-kpi-label">Pet Registry</span>
+            <span class="reg-kpi-value" id="reg-kpi-pet">0</span>
+          </button>
+          <button type="button" class="reg-kpi-card" data-kpi-type="senior">
+            <span class="reg-kpi-label">Senior Citizen ID /Update</span>
+            <span class="reg-kpi-value" id="reg-kpi-senior">0</span>
+          </button>
+          <button type="button" class="reg-kpi-card" data-kpi-type="pwd">
+            <span class="reg-kpi-label">PWD Registry/Update</span>
+            <span class="reg-kpi-value" id="reg-kpi-pwd">0</span>
+          </button>
+          <button type="button" class="reg-kpi-card" data-kpi-type="volunteer">
+            <span class="reg-kpi-label">Volunteer &amp; SK Sign ups</span>
+            <span class="reg-kpi-value" id="reg-kpi-volunteer">0</span>
+          </button>
+        </section>
+
+        <section class="reg-card">
+          <div class="reg-tracker-head">
+            <div>
+              <h2 id="reg-tracker-heading">My Registration (All Modules)</h2>
+              <p class="reg-muted">Click a KPI card above to filter by registration type.</p>
+            </div>
+            <div class="reg-head-actions">
+              <button type="button" class="reg-btn reg-btn-soft" id="reg-clear-filter-btn">Show All</button>
+              <button type="button" class="reg-btn reg-btn-soft" id="reg-demo-claim-btn">Simulate Claim Latest (Demo)</button>
+            </div>
+          </div>
+
+          <div class="reg-tracker-list" id="reg-tracker-list"></div>
+        </section>
+      </section>
+    </main>
+
+    <div class="reg-modal-backdrop" id="reg-qr-modal" hidden>
+      <div class="reg-modal-card reg-modal-sm">
+        <div class="reg-modal-head">
+          <h3 id="reg-qr-title" style="margin:0;">Claim Pass</h3>
+          <button type="button" class="reg-btn reg-btn-soft" id="reg-qr-close">Close</button>
+        </div>
+        <div class="reg-qr-body" id="reg-qr-body"></div>
+        <div class="reg-modal-actions">
+          <button type="button" class="reg-btn reg-btn-primary" id="reg-qr-download-btn">Download QR PNG</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="reg-modal-backdrop" id="reg-edit-modal" hidden>
+      <div class="reg-modal-card reg-modal-sm">
+        <div class="reg-modal-head">
+          <h3 style="margin:0;">Edit Registration</h3>
+          <button type="button" class="reg-btn reg-btn-soft" id="reg-edit-close">Close</button>
+        </div>
+        <form id="reg-edit-form" class="reg-edit-form">
+          <label class="reg-field">
+            <span>Title / Purpose</span>
+            <input class="reg-input" id="reg-edit-title" type="text" required />
+          </label>
+          <label class="reg-field">
+            <span>Applicant Name</span>
+            <input class="reg-input" id="reg-edit-owner" type="text" required />
+          </label>
+          <div class="reg-modal-actions">
+            <button type="button" class="reg-btn reg-btn-soft" id="reg-edit-cancel">Cancel</button>
+            <button type="submit" class="reg-btn reg-btn-primary">Save Changes</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="reg-toast" id="reg-toast" hidden></div>
+    <script src="./registrations.js"></script>
+  </body>
+</html>

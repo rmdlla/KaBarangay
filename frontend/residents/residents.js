@@ -9,6 +9,7 @@
   let viewportBound = false;
   let leaveTimer = null;
   let rProfileLoadPromise = null;
+  let liveEventsRail = null;
 
   const expandedSections = {
     announcements: false,
@@ -179,6 +180,52 @@
     { label: "Procurement Bids", value: "9 / 9", sub: "Posted on PhilGEPS / Board" },
     { label: "Audit Status", value: "Clean", sub: "COA Compliance Summary" },
   ];
+
+  const MONTH_SHORT = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+
+  function getAuthToken() {
+    try {
+      return (
+        localStorage.getItem("kb_access_token") ||
+        sessionStorage.getItem("kb_access_token") ||
+        localStorage.getItem("kb_token") ||
+        ""
+      );
+    } catch (_) {
+      return "";
+    }
+  }
+
+  function mapApiEventToRail(ev) {
+    const rawDate = String(ev?.start_date || "");
+    const parts = rawDate.split("-");
+    const monthIdx = (Number(parts[1]) || 1) - 1;
+    const day = String(parts[2] || "01").padStart(2, "0");
+    return {
+      month: MONTH_SHORT[monthIdx] || "JAN",
+      day,
+      title: ev?.title || "Community Event",
+      where: ev?.venue || ev?.purok_scope || "Barangay Hall",
+    };
+  }
+
+  async function refreshEventsRailFromApi(user) {
+    const token = getAuthToken();
+    if (!token) return;
+    const params = new URLSearchParams();
+    if (user?.barangay_id) params.set("barangay_id", String(user.barangay_id));
+    const url = `${API_ORIGIN}/api/community/events${params.toString() ? `?${params}` : ""}`;
+    try {
+      const res = await fetch(url, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) return;
+      const rows = await res.json();
+      if (!Array.isArray(rows) || !rows.length) return;
+      liveEventsRail = rows.map(mapApiEventToRail);
+      renderCards();
+    } catch (_) {}
+  }
 
   function resolveAssetUrl(url) {
     const raw = String(url || "").trim();
@@ -494,11 +541,12 @@
 
     const eventsRailList = $("res-events-rail-list");
     if (eventsRailList) {
-      const items = expandedSections.events ? SAMPLE_EVENTS : SAMPLE_EVENTS.slice(0, 5);
+      const sourceEvents = Array.isArray(liveEventsRail) && liveEventsRail.length ? liveEventsRail : SAMPLE_EVENTS;
+      const items = expandedSections.events ? sourceEvents : sourceEvents.slice(0, 5);
       eventsRailList.innerHTML = items
         .map(
           (ev) => `
-            <div class="res-event-rail-item">
+            <div class="res-event-rail-item" style="cursor:pointer;" data-open-events="1">
               <div class="res-event-date">
                 <span class="res-event-month">${ev.month}</span>
                 <span class="res-event-day">${ev.day}</span>
@@ -511,6 +559,10 @@
           `
         )
         .join("");
+
+      eventsRailList.querySelectorAll("[data-open-events]").forEach((row) => {
+        row.addEventListener("click", () => openEventProgramPage("events"));
+      });
     }
 
     const accGrid = $("res-accomplishments-grid");
@@ -700,6 +752,26 @@
     return `${window.location.origin}/frontend/residents/lupon/lupon.html`;
   }
 
+  function getEventProgramUrl(tab = "events") {
+    const safeTab = tab === "programs" ? "programs" : "events";
+    const pathname = window.location.pathname || "/";
+    const idx = pathname.indexOf("/frontend/");
+    if (idx !== -1) {
+      return `${window.location.origin}${pathname.slice(0, idx)}/frontend/residents/eventProgram/eventProgram.html?tab=${safeTab}`;
+    }
+    return `${window.location.origin}/frontend/residents/eventProgram/eventProgram.html?tab=${safeTab}`;
+  }
+
+  function getRegistrationsUrl(tab = "senior-pwd") {
+    const safeTab = ["volunteer", "senior-pwd", "pet"].includes(tab) ? tab : "senior-pwd";
+    const pathname = window.location.pathname || "/";
+    const idx = pathname.indexOf("/frontend/");
+    if (idx !== -1) {
+      return `${window.location.origin}${pathname.slice(0, idx)}/frontend/residents/registrations/registrations.html?tab=${safeTab}`;
+    }
+    return `${window.location.origin}/frontend/residents/registrations/registrations.html?tab=${safeTab}`;
+  }
+
   function openDocumentsDesk() {
     window.location.href = getDocsUrl();
   }
@@ -718,6 +790,14 @@
 
   function openLuponPage() {
     window.location.href = getLuponUrl();
+  }
+
+  function openEventProgramPage(tab = "events") {
+    window.location.href = getEventProgramUrl(tab);
+  }
+
+  function openRegistrationsPage(tab = "senior-pwd") {
+    window.location.href = getRegistrationsUrl(tab);
   }
 
   function handleServiceClick(key) {
@@ -744,17 +824,20 @@
     showToast("Opening Service page...");
   }
 
-  function handleCommunityClick(key) {
+  function handleCommunityClick(key, regTab) {
     if (key === "events") {
-      $("res-events-rail")?.scrollIntoView({ behavior: "smooth", block: "start" });
-      showToast("Showing Upcoming Barangay Events.");
+      openEventProgramPage("events");
       return;
     }
-    const labels = {
-      programs: "Barangay Programs (Ayuda, Livelihood, SK & Health)",
-      registrations: "Community Registrations",
-    };
-    showToast(`Opening ${labels[key] || "Community"} page...`);
+    if (key === "programs") {
+      openEventProgramPage("programs");
+      return;
+    }
+    if (key === "registrations") {
+      openRegistrationsPage(regTab || "senior-pwd");
+      return;
+    }
+    showToast("Opening Community page...");
   }
 
   function handleSafetyClick(key) {
@@ -786,6 +869,7 @@
     populateUserHeader(cachedUser);
     renderCards();
     syncSidebarOffset();
+    refreshEventsRailFromApi(cachedUser);
 
     if (window.kbAuth?.refreshUser) {
       window.kbAuth.refreshUser().then((freshUser) => {
@@ -793,6 +877,7 @@
         window.kbCurrentUser = freshUser;
         populateUserHeader(freshUser);
         renderEmergencyContacts(freshUser);
+        refreshEventsRailFromApi(freshUser);
       });
     }
 
@@ -874,7 +959,15 @@
     document.querySelectorAll("[data-community]").forEach((btn) => {
       btn.addEventListener("click", () => {
         closeAllDropdowns();
-        handleCommunityClick(btn.dataset.community);
+        handleCommunityClick(btn.dataset.community, btn.dataset.registrationTab);
+      });
+    });
+
+    document.querySelectorAll("[data-registration-tab]").forEach((btn) => {
+      if (btn.hasAttribute("data-community")) return;
+      btn.addEventListener("click", () => {
+        closeAllDropdowns();
+        openRegistrationsPage(btn.dataset.registrationTab);
       });
     });
 
@@ -924,7 +1017,7 @@
     });
     $("res-action-suggestions")?.addEventListener("click", () => {
       setDrawerOpen(false);
-      showToast("Citizen Suggestion Box coming next.");
+      window.location.href = `${getEventProgramUrl("events")}#ep-qa-form`;
     });
 
     $("res-logout-btn")?.addEventListener("click", () => {

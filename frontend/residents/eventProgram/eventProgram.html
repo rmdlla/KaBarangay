@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>KaBarangay — Events &amp; Programs</title>
+    <link rel="stylesheet" href="./eventProgram.css" />
+  </head>
+  <body>
+    <div id="ep-portal" class="ep-shell">
+      <header class="ep-header">
+        <div class="ep-header-inner">
+          <div class="ep-brand-group">
+            <img
+              id="ep-kb-emblem"
+              class="ep-emblem-img"
+              src="../../assets/kb-logo.png"
+              alt="KaBarangay Logo"
+              onerror="this.style.display='none'"
+            />
+            <img
+              id="ep-bp-emblem"
+              class="ep-emblem-img"
+              src="../../assets/bagong-pilipinas.png"
+              alt="Bagong Pilipinas Logo"
+              onerror="this.style.display='none'"
+            />
+            <span class="ep-brand-divider" aria-hidden="true"></span>
+            <a id="ep-logo-home-link" class="ep-logo-link" href="../../index.html#residents" aria-label="Back to Residents Portal">
+              <img id="ep-barangay-logo" class="ep-logo-img" alt="Barangay Logo" hidden />
+              <span id="ep-barangay-logo-fallback" class="ep-logo-fallback is-visible">BRGY</span>
+            </a>
+            <div class="ep-brand-copy">
+              <div class="ep-brand-row">
+                <h1 id="ep-page-title" class="ep-title">KaBarangay</h1>
+                <span class="ep-header-chip">Events &amp; Programs</span>
+              </div>
+              <p class="ep-subtitle">Resident Portal · Community Calendar &amp; Directory</p>
+            </div>
+          </div>
+
+          <div class="ep-header-actions">
+            <a id="ep-back-home-link" class="ep-greeting-pill" href="../../index.html#residents" title="Back to Residents Portal">
+              <span class="ep-greeting-main">
+                Magandang araw, <strong id="ep-user-name">Resident</strong>! <span aria-hidden="true">&#128075;</span>
+              </span>
+              <span id="ep-user-meta" class="ep-greeting-sub">(Pending Verification)</span>
+            </a>
+            <button type="button" id="ep-avatar-btn" class="ep-avatar-btn" aria-label="Resident profile">
+              <img id="ep-user-avatar-img" class="ep-avatar-img" alt="Resident Avatar" hidden />
+              <span id="ep-user-avatar-initials" class="ep-avatar-initials">RE</span>
+            </button>
+            <a id="ep-back-portal-btn" class="ep-portal-btn" href="../../index.html#residents">Back to Portal</a>
+          </div>
+        </div>
+      </header>
+
+      <nav class="ep-tabbar" aria-label="Community sections">
+        <div class="ep-tabbar-inner">
+          <button type="button" class="ep-tab is-active" data-ep-tab="events" aria-selected="true">
+            Events Calendar
+          </button>
+          <button type="button" class="ep-tab" data-ep-tab="programs" aria-selected="false">
+            Programs Directory
+          </button>
+        </div>
+      </nav>
+
+      <main class="ep-main">
+        <section id="ep-panel-events" class="ep-panel" aria-label="Events Calendar">
+          <div class="ep-calendar-toolbar">
+            <div class="ep-cal-nav">
+              <button type="button" id="ep-prev-btn" class="ep-btn ep-btn-soft" aria-label="Previous period">&lsaquo;</button>
+              <button type="button" id="ep-today-btn" class="ep-btn ep-btn-soft">Today</button>
+              <button type="button" id="ep-next-btn" class="ep-btn ep-btn-soft" aria-label="Next period">&rsaquo;</button>
+              <h2 id="ep-period-label" class="ep-period-label">December 2026</h2>
+            </div>
+
+            <div class="ep-filter-row">
+              <select id="ep-event-category" class="ep-select" aria-label="Filter events by category">
+                <option value="all">All Event Types</option>
+                <option value="health">Health</option>
+                <option value="ayuda">Ayuda</option>
+                <option value="youth">SK / Youth</option>
+                <option value="env">Environment</option>
+                <option value="assembly">Assembly</option>
+              </select>
+              <select id="ep-event-status" class="ep-select" aria-label="Filter events by status">
+                <option value="all">All Statuses</option>
+                <option value="ongoing">Ongoing</option>
+                <option value="upcoming">Upcoming</option>
+                <option value="past">Past</option>
+              </select>
+              <button type="button" id="ep-saved-only-btn" class="ep-btn ep-btn-soft" aria-pressed="false">Saved (0)</button>
+              <button type="button" id="ep-next-event-btn" class="ep-btn ep-btn-soft">Next Event</button>
+
+              <div class="ep-view-switcher" role="group" aria-label="Calendar view">
+                <button type="button" class="ep-view-btn" data-ep-view="day">Day</button>
+                <button type="button" class="ep-view-btn" data-ep-view="week">Week</button>
+                <button type="button" class="ep-view-btn is-active" data-ep-view="month">Month</button>
+                <button type="button" class="ep-view-btn" data-ep-view="year">Year</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="ep-events-layout">
+            <div class="ep-card ep-calendar-card">
+              <div id="ep-calendar-container"></div>
+              <div class="ep-legend">
+                <span class="ep-legend-item"><i class="ep-dot is-health"></i>Health</span>
+                <span class="ep-legend-item"><i class="ep-dot is-ayuda"></i>Ayuda</span>
+                <span class="ep-legend-item"><i class="ep-dot is-youth"></i>SK / Youth</span>
+                <span class="ep-legend-item"><i class="ep-dot is-env"></i>Environment</span>
+                <span class="ep-legend-item"><i class="ep-dot is-assembly"></i>Assembly</span>
+              </div>
+            </div>
+
+            <aside id="ep-detail-panel" class="ep-card ep-detail-panel" aria-label="Event details">
+              <div class="ep-detail-header">
+                <div>
+                  <div id="ep-detail-date" class="ep-detail-date">Select a date</div>
+                  <h3 id="ep-detail-title" class="ep-detail-title">Event Details</h3>
+                </div>
+                <span id="ep-detail-badge" class="ep-badge">Schedule</span>
+              </div>
+              <div id="ep-detail-body" class="ep-detail-body">
+                <p class="ep-muted">Click any highlighted date or event chip on the calendar to view full details.</p>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <section id="ep-panel-programs" class="ep-panel" aria-label="Programs Directory" hidden>
+          <div class="ep-programs-toolbar">
+            <div>
+              <h2 class="ep-section-heading">Barangay Programs</h2>
+              <p class="ep-muted">Ongoing, seasonal, and upcoming community programs. External sign-up links appear only when provided by officials.</p>
+            </div>
+            <div class="ep-filter-row">
+              <input
+                id="ep-program-search"
+                class="ep-input"
+                type="search"
+                placeholder="Search program..."
+                aria-label="Search programs"
+              />
+              <select id="ep-program-category" class="ep-select" aria-label="Filter by category">
+                <option value="all">All Categories</option>
+                <option value="Health & Welfare">Health &amp; Welfare</option>
+                <option value="Livelihood">Livelihood</option>
+                <option value="SK & Youth">SK &amp; Youth</option>
+                <option value="Environment">Environment</option>
+              </select>
+              <select id="ep-program-status" class="ep-select" aria-label="Filter by status">
+                <option value="all">All Statuses</option>
+                <option value="open">Open / Ongoing</option>
+                <option value="seasonal">Seasonal</option>
+                <option value="upcoming">Upcoming</option>
+              </select>
+            </div>
+          </div>
+          <div id="ep-programs-grid" class="ep-programs-grid"></div>
+        </section>
+
+        <section class="ep-card ep-qa-section" aria-label="Anonymous Questions and Comments">
+          <div class="ep-qa-head">
+            <div>
+              <h2 class="ep-section-heading">Community Questions &amp; Suggestions</h2>
+              <p class="ep-muted">Publicly visible Q&amp;A so everyone can see answers. Sender identity is always hidden (Anonymous).</p>
+            </div>
+            <div class="ep-filter-row">
+              <select id="ep-qa-filter" class="ep-select" aria-label="Filter Q&A by topic">
+                <option value="all">All Topics</option>
+                <option value="Events">Events</option>
+                <option value="Programs">Programs</option>
+                <option value="Schedule">Schedule</option>
+                <option value="Suggestion">Suggestion</option>
+              </select>
+              <span id="ep-qa-count" class="ep-count-pill">0 posts</span>
+            </div>
+          </div>
+
+          <form id="ep-qa-form" class="ep-qa-form">
+            <div class="ep-qa-row">
+              <select id="ep-qa-topic" class="ep-select" aria-label="Topic">
+                <option value="Events">Events</option>
+                <option value="Programs">Programs</option>
+                <option value="Schedule">Schedule</option>
+                <option value="Suggestion">Suggestion</option>
+              </select>
+              <input
+                id="ep-qa-input"
+                class="ep-input"
+                type="text"
+                maxlength="320"
+                placeholder="Ask a question or share a suggestion anonymously..."
+                required
+              />
+              <button type="submit" class="ep-btn ep-btn-primary">Post Anonymously</button>
+            </div>
+          </form>
+
+          <div id="ep-qa-list" class="ep-qa-list"></div>
+        </section>
+      </main>
+    </div>
+
+    <div id="ep-toast" class="ep-toast" role="status" aria-live="polite" hidden></div>
+    <script src="./eventProgram.js"></script>
+  </body>
+</html>

@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Senior Citizen (OSCA) Registration</title>
+    <link rel="stylesheet" href="./senior.css" />
+  </head>
+  <body>
+    <div class="reg-workspace">
+      <div class="reg-card">
+        <div class="reg-form-head">
+          <h2>Senior Citizen (OSCA) Registration</h2>
+          <span class="reg-badge" id="sp-step-badge">PAGE 1 OF 6</span>
+        </div>
+
+        <form id="reg-senior-form">
+          <div class="sp-stepper" role="tablist" aria-label="OSCA Form Steps">
+            <button type="button" class="sp-step-btn is-active" data-sp-step-btn="1"><span class="sp-step-num">1</span><span>Basic Info</span></button>
+            <button type="button" class="sp-step-btn" data-sp-step-btn="2"><span class="sp-step-num">2</span><span>Family</span></button>
+            <button type="button" class="sp-step-btn" data-sp-step-btn="3"><span class="sp-step-num">3</span><span>Education</span></button>
+            <button type="button" class="sp-step-btn" data-sp-step-btn="4"><span class="sp-step-num">4</span><span>Employment</span></button>
+            <button type="button" class="sp-step-btn" data-sp-step-btn="5"><span class="sp-step-num">5</span><span>Associations</span></button>
+            <button type="button" class="sp-step-btn" data-sp-step-btn="6"><span class="sp-step-num">6</span><span>ID &amp; Sig</span></button>
+          </div>
+
+          <div data-sp-step="1">
+            <div class="sp-page-banner">
+              <div class="sp-page-title">Page 1 · Basic Information</div>
+              <div class="sp-page-desc">Mga personal na impormasyon, tirahan, kontak, pensyon, at emergency contact ng aplikante.</div>
+            </div>
+            <div class="reg-grid-2">
+              <label class="reg-field">
+                <span>Membership No.</span>
+                <input class="reg-input reg-input-locked" id="sp-id-no" type="text" placeholder="OSCA-2026-0001" readonly aria-disabled="true" />
+              </label>
+              <label class="reg-field">
+                <span>Date</span>
+                <input class="reg-input reg-input-locked" id="sp-date" type="date" readonly aria-disabled="true" />
+              </label>
+              <label class="reg-field reg-span-2"><span>Upload 1x1 or 2x2 ID Photo (White Background)</span><input class="reg-input" id="sp-photo-file" type="file" accept="image/*" /></label>
+              <label class="reg-field"><span>First Name</span><input class="reg-input" id="sp-first-name" type="text" placeholder="e.g. Juan" required /></label>
+              <label class="reg-field"><span>Middle Name</span><input class="reg-input" id="sp-middle-name" type="text" placeholder="e.g. Santos" /></label>
+              <label class="reg-field reg-span-2"><span>Surname</span><input class="reg-input" id="sp-last-name" type="text" placeholder="e.g. Dela Cruz" required /></label>
+              <label class="reg-field"><span>House / Block / Lot No.</span><input class="reg-input" id="sp-addr-house" type="text" placeholder="e.g. Blk 4 Lot 12 / 123" /></label>
+              <label class="reg-field"><span>Street / Subdivision / Village</span><input class="reg-input" id="sp-addr-street" type="text" placeholder="e.g. Rizal St., Sample Subd." /></label>
+              <label class="reg-field"><span>Barangay</span><input class="reg-input" id="sp-addr-brgy" type="text" placeholder="e.g. Barangay San Diego" /></label>
+              <label class="reg-field"><span>City / Municipality</span><input class="reg-input" id="sp-addr-city" type="text" placeholder="e.g. San Pablo City" /></label>
+              <label class="reg-field reg-span-2"><span>Province &amp; Region</span><input class="reg-input" id="sp-addr-prov-region" type="text" placeholder="e.g. Laguna, Region IV-A" /></label>
+              <label class="reg-field"><span>Telephone No.</span><input class="reg-input" id="sp-tel" type="text" placeholder="e.g. (049) 562-0000" /></label>
+              <label class="reg-field"><span>Mobile No.</span><input class="reg-input" id="sp-contact" type="text" placeholder="e.g. 0917 000 0000" /></label>
+              <label class="reg-field reg-span-2"><span>E-mail Address</span><input class="reg-input" id="sp-email" type="email" placeholder="e.g. juan.delacruz@email.com" /></label>
+              <label class="reg-field"><span>Birthdate</span><input class="reg-input" id="sp-dob" type="date" /></label>
+              <label class="reg-field"><span>Place of Birth</span><input class="reg-input" id="sp-pob" type="text" placeholder="e.g. San Pablo City, Laguna" /></label>
+              <label class="reg-field"><span>Sex</span><select class="reg-input" id="sp-sex"><option value="M">M (Male)</option><option value="F">F (Female)</option></select></label>
+              <label class="reg-field"><span>Civil Status</span><select class="reg-input" id="sp-civil"><option value="Single">Single</option><option value="Married">Married</option><option value="Separated">Separated</option><option value="Divorced">Divorced</option><option value="Widowed">Widowed</option></select></label>
+              <label class="reg-field"><span>Blood Type</span><select class="reg-input" id="sp-blood"><option value="">Select Blood Type</option><option value="O+">O+</option><option value="A+">A+</option><option value="A-">A-</option><option value="B+">B+</option><option value="B-">B-</option><option value="AB+">AB+</option><option value="AB-">AB-</option></select></label>
+              <label class="reg-field"><span>Religion</span><input class="reg-input" id="sp-religion" type="text" placeholder="e.g. Roman Catholic" /></label>
+              <label class="reg-field"><span>GSIS No.</span><input class="reg-input" id="sp-gsis" type="text" placeholder="e.g. 0000-0000000-0 (or N/A)" /></label>
+              <label class="reg-field"><span>SSS No.</span><input class="reg-input" id="sp-sss" type="text" placeholder="e.g. 00-0000000-0 (or N/A)" /></label>
+              <label class="reg-field"><span>TIN</span><input class="reg-input" id="sp-tin" type="text" placeholder="e.g. 000-000-000-000 (or N/A)" /></label>
+              <label class="reg-field"><span>PhilHealth No.</span><input class="reg-input" id="sp-philhealth" type="text" placeholder="e.g. 00-000000000-0" /></label>
+              <label class="reg-field reg-span-2"><span>Employment Status</span><select class="reg-input" id="sp-emp-status"><option value="">Select Employment Status</option><option value="Self-Employed">Self-Employed</option><option value="Employed">Employed</option><option value="Unemployed">Unemployed</option><option value="Others">Others</option></select></label>
+              <label class="reg-field"><span>Classification</span><select class="reg-input" id="sp-classification"><option value="Pensioner">Pensioner</option><option value="Indigent">Indigent</option><option value="Supported">Supported</option></select></label>
+              <label class="reg-field"><span>Monthly Pension</span><select class="reg-input" id="sp-pension"><option value="">Select Monthly Pension</option><option value="P1,000.00 to P4,999.00">P1,000.00 to P4,999.00</option><option value="P5,000.00 to P9,999.00">P5,000.00 to P9,999.00</option><option value="P10,000.00 to P14,999.00">P10,000.00 to P14,999.00</option><option value="P15,000.00 to P19,999.00">P15,000.00 to P19,999.00</option><option value="P20,000.00 to P24,999.00">P20,000.00 to P24,999.00</option><option value="P25,000.00 to P29,999.00">P25,000.00 to P29,999.00</option><option value="P30,000.00 to P34,999.00">P30,000.00 to P34,999.00</option><option value="P35,000.00 to P39,999.00">P35,000.00 to P39,999.00</option><option value="P40,000.00 to P44,999.00">P40,000.00 to P44,999.00</option><option value="P45,000.00 above">P45,000.00 above</option></select></label>
+              <label class="reg-field"><span>In Case of Emergency (Name)</span><input class="reg-input" id="sp-emerg-name" type="text" placeholder="e.g. Maria Dela Cruz" /></label>
+              <label class="reg-field"><span>Emergency Contact No.</span><input class="reg-input" id="sp-emerg-contact" type="text" placeholder="e.g. 0918 000 0000" /></label>
+              <label class="reg-field reg-span-2"><span>Emergency Address</span><input class="reg-input" id="sp-emerg-addr" type="text" placeholder="e.g. 123 Rizal St., San Pablo City, Laguna" /></label>
+            </div>
+          </div>
+
+          <div data-sp-step="2" hidden>
+            <div class="sp-page-banner">
+              <div class="sp-page-title">Page 2 · Family Composition</div>
+              <div class="sp-page-desc">Listahan ng mga kapamilya o kasama sa bahay, kaarawan, trabaho, at tinatayang kita.</div>
+            </div>
+            <div class="reg-subhead-row"><h3 class="reg-subhead" style="margin:0;border:0;padding:0;">B. Family Composition</h3><button type="button" class="reg-btn reg-btn-soft" id="sp-add-family-btn">+ Add Row</button></div>
+            <div id="sp-family-container" class="pet-vax-inputs"></div>
+          </div>
+
+          <div data-sp-step="3" hidden>
+            <div class="sp-page-banner">
+              <div class="sp-page-title">Page 3 · Educational Background</div>
+              <div class="sp-page-desc">Pinag-aralan mula Elementary hanggang Doctorate — pumili ng antas at ilagay ang paaralan at kurso.</div>
+            </div>
+            <div class="reg-subhead-row"><h3 class="reg-subhead" style="margin:0;border:0;padding:0;">C. Educational Background</h3><button type="button" class="reg-btn reg-btn-soft" id="sp-add-educ-btn">+ Add Row</button></div>
+            <div id="sp-educ-container" class="pet-vax-inputs"></div>
+          </div>
+
+          <div data-sp-step="4" hidden>
+            <div class="sp-page-banner">
+              <div class="sp-page-title">Page 4 · Employment</div>
+              <div class="sp-page-desc">Dating o kasalukuyang pinapasukan, posisyon, buwanang kita, at tagal ng serbisyo.</div>
+            </div>
+            <div class="reg-subhead-row"><h3 class="reg-subhead" style="margin:0;border:0;padding:0;">D. Employment</h3><button type="button" class="reg-btn reg-btn-soft" id="sp-add-emp-btn">+ Add Row</button></div>
+            <div id="sp-emp-container" class="pet-vax-inputs"></div>
+          </div>
+
+          <div data-sp-step="5" hidden>
+            <div class="sp-page-banner">
+              <div class="sp-page-title">Page 5 · Associations</div>
+              <div class="sp-page-desc">Mga samahan o organisasyong sinalihan, address, petsa ng pagsali, at tungkulin.</div>
+            </div>
+            <div class="reg-subhead-row"><h3 class="reg-subhead" style="margin:0;border:0;padding:0;">E. Associations</h3><button type="button" class="reg-btn reg-btn-soft" id="sp-add-assoc-btn">+ Add Row</button></div>
+            <div id="sp-assoc-container" class="pet-vax-inputs"></div>
+          </div>
+
+          <div data-sp-step="6" hidden>
+            <div class="sp-page-banner">
+              <div class="sp-page-title">Page 6 · ID &amp; Signature</div>
+              <div class="sp-page-desc">Lagyan ng check ang valid ID na ipinakita, mag-upload ng kopya ng mga ID (multiple allowed), ilagay ang buong pangalan, at i-upload ang pirma.</div>
+            </div>
+            <h3 class="reg-subhead">F. Valid Identification Presented</h3>
+            <div class="sp-id-checkbox-grid" id="sp-valid-id-checks">
+              <label class="sp-id-check-item"><input type="checkbox" value="Baptismal Certificate" /><span>Baptismal Certificate</span></label>
+              <label class="sp-id-check-item"><input type="checkbox" value="GSIS ID / SSS ID" /><span>GSIS ID / SSS ID</span></label>
+              <label class="sp-id-check-item"><input type="checkbox" value="Barangay Clearance" /><span>Barangay Clearance</span></label>
+              <label class="sp-id-check-item"><input type="checkbox" value="Marriage Certificate" /><span>Marriage Certificate</span></label>
+              <label class="sp-id-check-item"><input type="checkbox" value="Birth Certificate" /><span>Birth Certificate</span></label>
+              <label class="sp-id-check-item"><input type="checkbox" value="Passport" /><span>Passport</span></label>
+              <label class="sp-id-check-item"><input type="checkbox" value="Comelec ID" /><span>Comelec ID</span></label>
+              <label class="sp-id-check-item"><input type="checkbox" value="Postal ID" /><span>Postal ID</span></label>
+              <label class="sp-id-check-item"><input type="checkbox" value="Driver's License" /><span>Driver's License</span></label>
+              <label class="sp-id-check-item"><input type="checkbox" value="Voter's ID" /><span>Voter's ID</span></label>
+            </div>
+            <div class="reg-grid-2" style="margin-top:12px;">
+              <label class="reg-field reg-span-2">
+                <span>Upload Valid IDs / Proof Presented (Multiple files allowed)</span>
+                <input class="reg-input" id="sp-valid-id-file" type="file" accept="image/*,.pdf" multiple />
+                <span class="sp-file-meta" id="sp-valid-id-file-name">No valid ID uploaded yet. You can select or add multiple files.</span>
+                <div class="sp-file-list" id="sp-valid-id-file-list"></div>
+              </label>
+              <label class="reg-field reg-span-2"><span>Full Name (Signature over Printed Name)</span><input class="reg-input" id="sp-sig-fullname" type="text" placeholder="e.g. JUAN S. DELA CRUZ" /></label>
+              <label class="reg-field reg-span-2"><span>Senior Citizen Signature (Upload with White Background)</span><input class="reg-input" id="sp-sig-file" type="file" accept="image/*" /></label>
+              <div class="reg-sig-tools reg-span-2">
+                <label class="reg-checkbox-inline"><input type="checkbox" id="sp-sig-remove-bg" checked /><span>Auto-remove white bg</span></label>
+                <label class="reg-range-inline"><span>Threshold</span><input type="range" id="sp-sig-threshold" min="180" max="250" value="232" /><span id="sp-sig-threshold-val">232</span></label>
+                <button type="button" class="reg-btn reg-btn-soft" id="sp-sig-clear" style="padding:5px 10px;font-size:11px;">Clear</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="reg-form-actions reg-wizard-actions">
+            <button type="button" class="reg-btn reg-btn-soft" id="sp-step-prev" hidden>&larr; Previous</button>
+            <button type="button" class="reg-btn reg-btn-primary" id="sp-step-next">Next &rarr;</button>
+            <button type="button" class="reg-btn reg-btn-primary" id="sp-open-submit-modal-btn" hidden>Review &amp; Submit OSCA Application</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="reg-card reg-preview-card">
+        <div class="reg-preview-head">
+          <h3>Live Form Preview</h3>
+          <div class="reg-preview-controls">
+            <div class="reg-page-switcher" id="sp-page-switcher"></div>
+            <span class="reg-badge" id="sp-preview-badge">OSCA · PAGE 1 OF 2</span>
+            <button type="button" class="reg-btn reg-btn-soft" id="sp-full-preview-btn" style="padding:5px 10px;font-size:11px;">See Full Preview</button>
+          </div>
+        </div>
+        <div class="reg-preview-sheet" id="sp-preview-body"></div>
+      </div>
+    </div>
+
+    <div class="sp-modal-backdrop" id="sp-full-preview-modal" hidden>
+      <div class="sp-modal-card sp-modal-wide">
+        <div class="sp-modal-head">
+          <div>
+            <h3 style="margin:0;">Full Size Preview — Senior Citizen (OSCA)</h3>
+            <p class="sp-modal-sub">Mas malaking view para madaling mabasa bago mag-submit.</p>
+          </div>
+          <div class="reg-preview-controls">
+            <div class="reg-page-switcher" id="sp-modal-page-switcher"></div>
+            <button type="button" class="reg-btn reg-btn-soft" id="sp-full-preview-close">Close</button>
+          </div>
+        </div>
+        <div class="sp-full-preview-sheet" id="sp-full-preview-body"></div>
+      </div>
+    </div>
+
+    <div class="sp-modal-backdrop" id="sp-confirm-modal" hidden>
+      <div class="sp-modal-card">
+        <div class="sp-modal-head">
+          <div>
+            <h3 style="margin:0;">Double-Check Before Submitting</h3>
+            <p class="sp-modal-sub">Pakisuri ang iyong Senior Citizen (OSCA) Registration preview bago mag-submit.</p>
+          </div>
+          <button type="button" class="reg-btn reg-btn-soft" id="sp-confirm-close">Close</button>
+        </div>
+        <div class="sp-full-preview-sheet" id="sp-confirm-preview-body"></div>
+        <div class="sp-confirm-proof-box" id="sp-confirm-proof-summary"></div>
+        <div class="sp-modal-actions">
+          <button type="button" class="reg-btn reg-btn-soft" id="sp-confirm-back">Back to Edit</button>
+          <button type="button" class="reg-btn reg-btn-primary" id="sp-confirm-submit-btn">Submit OSCA Application</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="./senior.js"></script>
+  </body>
+</html>
