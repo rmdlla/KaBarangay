@@ -94,36 +94,33 @@
     <div class="reg-modal-backdrop" id="reg-qr-modal" hidden>
       <div class="reg-modal-card reg-modal-sm">
         <div class="reg-modal-head">
-          <h3 id="reg-qr-title" style="margin:0;">Claim Pass</h3>
+          <div>
+            <h3 id="reg-qr-title" style="margin:0;">Show QR Pass</h3>
+            <p class="reg-muted" id="reg-qr-sub" style="margin-top:4px;"></p>
+          </div>
           <button type="button" class="reg-btn reg-btn-soft" id="reg-qr-close">Close</button>
         </div>
-        <div class="reg-qr-body" id="reg-qr-body"></div>
+        <div class="reg-qr-body" id="reg-qr-body">
+          <canvas id="reg-qr-canvas" width="460" height="580"></canvas>
+        </div>
         <div class="reg-modal-actions">
           <button type="button" class="reg-btn reg-btn-primary" id="reg-qr-download-btn">Download QR PNG</button>
         </div>
       </div>
     </div>
 
-    <div class="reg-modal-backdrop" id="reg-edit-modal" hidden>
+    <div class="reg-modal-backdrop" id="reg-confirm-modal" hidden>
       <div class="reg-modal-card reg-modal-sm">
         <div class="reg-modal-head">
-          <h3 style="margin:0;">Edit Registration</h3>
-          <button type="button" class="reg-btn reg-btn-soft" id="reg-edit-close">Close</button>
-        </div>
-        <form id="reg-edit-form" class="reg-edit-form">
-          <label class="reg-field">
-            <span>Title / Purpose</span>
-            <input class="reg-input" id="reg-edit-title" type="text" required />
-          </label>
-          <label class="reg-field">
-            <span>Applicant Name</span>
-            <input class="reg-input" id="reg-edit-owner" type="text" required />
-          </label>
-          <div class="reg-modal-actions">
-            <button type="button" class="reg-btn reg-btn-soft" id="reg-edit-cancel">Cancel</button>
-            <button type="submit" class="reg-btn reg-btn-primary">Save Changes</button>
+          <div>
+            <h3 id="reg-confirm-title" style="margin:0;">Confirm Action</h3>
+            <p class="reg-muted" id="reg-confirm-desc" style="margin-top:4px;"></p>
           </div>
-        </form>
+        </div>
+        <div class="reg-modal-actions">
+          <button type="button" class="reg-btn reg-btn-soft" id="reg-confirm-no">No, Keep It</button>
+          <button type="button" class="reg-btn reg-btn-danger" id="reg-confirm-yes">Confirm</button>
+        </div>
       </div>
     </div>
 

@@ -471,14 +471,53 @@ body {
 .reg-claim-actions {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
+  min-width: 112px;
 }
 
 .reg-claim-actions .reg-btn {
-  padding: 6px 12px;
+  padding: 6px 11px;
   font-size: 11px;
   border-radius: 8px;
   white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.reg-icon-row {
+  display: flex;
+  gap: 6px;
+}
+
+.reg-icon-btn {
+  flex: 1 1 0;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid var(--reg-border);
+  background: var(--reg-bg);
+  color: var(--reg-ink);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+}
+
+.reg-icon-btn:hover {
+  border-color: #93c5fd;
+  background: var(--reg-accent-soft);
+  color: var(--reg-accent);
+}
+
+.reg-icon-btn.is-danger {
+  background: var(--reg-danger-soft);
+  color: var(--reg-danger);
+  border-color: #fecaca;
+}
+
+.reg-icon-btn.is-danger:hover {
+  background: #fee2e2;
 }
 
 .reg-btn {
@@ -534,31 +573,7 @@ body {
 }
 
 .reg-modal-sm {
-  width: min(420px, 100%);
-}
-
-.reg-edit-form {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.reg-field {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--reg-muted);
-}
-
-.reg-input {
-  border: 1px solid var(--reg-border);
-  border-radius: 10px;
-  padding: 9px 11px;
-  font-size: 13px;
-  color: var(--reg-ink);
-  background: #fff;
+  width: min(460px, 100%);
 }
 
 .reg-qr-body {
@@ -567,15 +582,16 @@ body {
   align-items: center;
   gap: 10px;
   text-align: center;
-  padding: 12px 0;
+  padding: 6px 0;
 }
 
-.reg-qr-body svg {
-  width: 220px;
-  height: 220px;
+.reg-qr-body canvas {
+  width: 290px;
+  max-width: 100%;
+  height: auto;
   border: 1px solid var(--reg-border);
   border-radius: 12px;
-  padding: 8px;
+  background: #fff;
 }
 
 .reg-modal-actions {
