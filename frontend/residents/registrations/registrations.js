@@ -1,5 +1,7 @@
 (function () {
   const STORAGE_KEY = "kb_registrations_records_v1";
+  const API_BASE = window.KB_API_BASE || "http://127.0.0.1:8000/api";
+  const AUTO_SYNC_MS = 10000;
   const $ = (id) => document.getElementById(id);
 
   const MODULE_PATHS = {
@@ -17,6 +19,15 @@
     volunteer: "My Registration — Volunteer & SK Sign ups",
   };
 
+  const VOL_TITLES = {
+    HLT: "Health & Blood Donation Volunteer Registration",
+    DRR: "Disaster, Safety & Peacekeeping Volunteer Roster",
+    ENV: "Bayanihan & Environmental Volunteer Service Form",
+    EDU: "Education, Welfare & Livelihood Volunteer Profile",
+    EVT: "Events, Logistics & Media Team Registration",
+    SKK: "Katipunan ng Kabataan (KK) Survey & SK Profile",
+  };
+
   const ICONS = {
     qr: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3z"/><path d="M20 14v7h-6"/></svg>`,
     cancel: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>`,
@@ -30,6 +41,9 @@
   let activeQrRec = null;
   let pendingConfirmFn = null;
   let toastTimer = null;
+  let syncTimer = null;
+  let isSyncing = false;
+  let lastSyncSignature = "";
 
   function escapeHtml(v) {
     return String(v || "")
@@ -37,6 +51,124 @@
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
+  }
+
+  function getAuthToken() {
+    const keys = ["kb_access_token", "kb_token", "access_token", "token"];
+    for (const k of keys) {
+      const val = localStorage.getItem(k) || sessionStorage.getItem(k);
+      if (val) return val.replace(/^Bearer\s+/i, "").trim();
+    }
+    try {
+      const rawUser = localStorage.getItem("kb_user") || sessionStorage.getItem("kb_user");
+      const user = rawUser ? JSON.parse(rawUser) : null;
+      if (user?.access_token) return String(user.access_token).replace(/^Bearer\s+/i, "").trim();
+      if (user?.token) return String(user.token).replace(/^Bearer\s+/i, "").trim();
+    } catch (_) {}
+    return "";
+  }
+
+  function goBackToResidentPortal() {
+    const token = getAuthToken();
+    try {
+      sessionStorage.setItem("kb_portal_view", "residents");
+      sessionStorage.setItem("kb_active_portal", "residents");
+      localStorage.setItem("kb_portal_view", "residents");
+    } catch (_) {}
+
+    if (!token) {
+      window.location.href = "../../index.html#auth/login";
+      return;
+    }
+
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: "KB_NAVIGATE_PORTAL", portal: "residents" }, "*");
+    }
+    window.location.href = "../../index.html#residents";
+  }
+
+  function getRecordTagNo(rec) {
+    return rec?.tagNo || rec?.tag_no || rec?.pwdNo || rec?.pwd_no || rec?.oscaNo || rec?.osca_no || rec?.membershipNo || rec?.regNo || rec?.id || "";
+  }
+
+  function buildRecordsSignature(list) {
+    return (list || [])
+      .map((r) => `${getRecordTagNo(r)}:${String(r.status || "").toLowerCase()}:${r.claimedAt || ""}:${r.softCopyUrl || ""}`)
+      .join("|");
+  }
+
+  function mapBackendPetRecord(item) {
+    return {
+      id: String(item.id ?? item.tag_no),
+      regNo: item.tag_no,
+      tagNo: item.tag_no,
+      type: "pet",
+      title: `Pet Registration — ${item.pet_name} (${item.species})`,
+      owner: item.owner_full_name || "Resident",
+      status: item.status || "submitted",
+      submittedAt: item.submitted_at ? String(item.submitted_at).slice(0, 10) : "",
+      claimedAt: item.claimed_at ? String(item.claimed_at).slice(0, 10) : "",
+      softCopyUrl: item.soft_copy_url || "",
+    };
+  }
+
+  function mapBackendSeniorRecord(item) {
+    return {
+      id: String(item.id ?? item.osca_no),
+      regNo: item.osca_no,
+      oscaNo: item.osca_no,
+      membershipNo: item.osca_no,
+      type: "senior",
+      title: "Senior Citizen (OSCA) ID Renewal",
+      owner: item.applicant_full_name || "Senior Resident",
+      status: item.status || "submitted",
+      submittedAt: item.submitted_at ? String(item.submitted_at).slice(0, 10) : "",
+      claimedAt: item.claimed_at ? String(item.claimed_at).slice(0, 10) : "",
+      softCopyUrl: item.soft_copy_url || "",
+    };
+  }
+
+  function mapBackendPwdRecord(item) {
+    return {
+      id: String(item.id ?? item.pwd_no),
+      regNo: item.pwd_no,
+      pwdNo: item.pwd_no,
+      type: "pwd",
+      title: "PWD ID Renewal",
+      owner: item.applicant_full_name || "PWD Resident",
+      status: item.status || "submitted",
+      submittedAt: item.submitted_at ? String(item.submitted_at).slice(0, 10) : "",
+      claimedAt: item.claimed_at ? String(item.claimed_at).slice(0, 10) : "",
+      softCopyUrl: item.soft_copy_url || "",
+    };
+  }
+
+  function mapBackendVolunteerRecord(item) {
+    const cat = String(item.category || "").toUpperCase();
+    return {
+      id: String(item.id ?? item.reg_no),
+      regNo: item.reg_no,
+      category: cat,
+      type: "volunteer",
+      title: VOL_TITLES[cat] || "Volunteer & SK Sign-Up",
+      owner: item.applicant_full_name || "Volunteer Resident",
+      status: item.status || "submitted",
+      submittedAt: item.submitted_at ? String(item.submitted_at).slice(0, 10) : "",
+      claimedAt: item.claimed_at ? String(item.claimed_at).slice(0, 10) : "",
+      softCopyUrl: item.soft_copy_url || "",
+    };
+  }
+
+  function upsertRecord(incoming) {
+    const code = getRecordTagNo(incoming);
+    const idx = records.findIndex(
+      (r) => String(r.id) === String(incoming.id) || (code && getRecordTagNo(r) === code)
+    );
+    if (idx >= 0) {
+      records[idx] = { ...records[idx], ...incoming };
+    } else {
+      records.unshift(incoming);
+    }
   }
 
   function pdfEscape(v) {
@@ -143,6 +275,95 @@
         },
       ];
       saveRecords();
+    }
+    lastSyncSignature = buildRecordsSignature(records);
+  }
+
+  async function fetchModuleList(path, mapper) {
+    const token = getAuthToken();
+    const res = await fetch(`${API_BASE}${path}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!res.ok) return { ok: false, status: res.status, items: [] };
+    const data = await res.json();
+    const rawItems = Array.isArray(data) ? data : Array.isArray(data?.items) ? data.items : [];
+    return { ok: true, status: res.status, items: rawItems.map(mapper) };
+  }
+
+  async function syncRecordsFromBackend(options = {}) {
+    const { silent = false, notifyOnChange = false } = options;
+    if (isSyncing) return;
+    const token = getAuthToken();
+    if (!token) {
+      if (!silent) showToast("No auth token found; showing local records.");
+      return;
+    }
+    isSyncing = true;
+    try {
+      const [petRes, seniorRes, pwdRes, volRes] = await Promise.allSettled([
+        fetchModuleList("/registrations/pet/me", mapBackendPetRecord),
+        fetchModuleList("/registrations/senior/me", mapBackendSeniorRecord),
+        fetchModuleList("/registrations/pwd/me", mapBackendPwdRecord),
+        fetchModuleList("/registrations/volunteer/me", mapBackendVolunteerRecord),
+      ]);
+
+      const syncedTypes = new Set();
+      const apiItems = [];
+
+      if (petRes.status === "fulfilled" && petRes.value.ok) {
+        syncedTypes.add("pet");
+        apiItems.push(...petRes.value.items);
+      }
+      if (seniorRes.status === "fulfilled" && seniorRes.value.ok) {
+        syncedTypes.add("senior");
+        apiItems.push(...seniorRes.value.items);
+      }
+      if (pwdRes.status === "fulfilled" && pwdRes.value.ok) {
+        syncedTypes.add("pwd");
+        apiItems.push(...pwdRes.value.items);
+      }
+      if (volRes.status === "fulfilled" && volRes.value.ok) {
+        syncedTypes.add("volunteer");
+        apiItems.push(...volRes.value.items);
+      }
+
+      if (!syncedTypes.size) {
+        if (!silent) showToast("Backend sync failed.");
+        return;
+      }
+
+      const preserved = records.filter((r) => !syncedTypes.has(r.type));
+      const nextRecords = [...apiItems, ...preserved];
+      const nextSig = buildRecordsSignature(nextRecords);
+      const changed = nextSig !== lastSyncSignature;
+
+      records = nextRecords;
+      saveRecords();
+      if (changed) {
+        lastSyncSignature = nextSig;
+        updateKpis();
+        renderTracker();
+        if (notifyOnChange) showToast("Synced latest registration status from backend.");
+      }
+    } catch (_) {
+      if (!silent) showToast("Cannot reach backend API.");
+    } finally {
+      isSyncing = false;
+    }
+  }
+
+  function startAutoSync() {
+    stopAutoSync();
+    syncTimer = setInterval(() => {
+      if (document.hidden || activeTab !== "my-registration") return;
+      syncRecordsFromBackend({ silent: true, notifyOnChange: true });
+    }, AUTO_SYNC_MS);
+  }
+
+  function stopAutoSync() {
+    if (syncTimer) {
+      clearInterval(syncTimer);
+      syncTimer = null;
     }
   }
 
@@ -404,7 +625,7 @@
     const w = canvas.width;
     const h = canvas.height;
     const status = String(rec.status || "submitted").toUpperCase();
-    const code = String(rec.regNo || rec.id || "");
+    const code = String(getRecordTagNo(rec));
 
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, w, h);
@@ -465,11 +686,11 @@
   }
 
   function downloadSoftCopy(rec) {
-    const code = rec.regNo || rec.id;
+    const code = getRecordTagNo(rec);
     const attachedUrl = rec.softCopyUrl || rec.attachmentUrl || rec.officialCopyUrl;
     if (attachedUrl) {
       const link = document.createElement("a");
-      link.href = attachedUrl;
+      link.href = attachedUrl.startsWith("http") ? attachedUrl : `${API_BASE.replace(/\/api$/, "")}${attachedUrl}`;
       link.download = `KB-SoftCopy-${code}.pdf`;
       link.target = "_blank";
       link.rel = "noopener";
@@ -490,7 +711,8 @@
 
   function openQrModal(rec) {
     activeQrRec = rec;
-    if ($("reg-qr-title")) $("reg-qr-title").textContent = `Show QR Pass · ${rec.regNo || rec.id}`;
+    const code = getRecordTagNo(rec);
+    if ($("reg-qr-title")) $("reg-qr-title").textContent = `Show QR Pass · ${code}`;
     if ($("reg-qr-sub")) $("reg-qr-sub").textContent = `${rec.owner || "Resident"} · ${String(rec.status || "submitted").toUpperCase()}`;
     renderQrCanvas(rec);
     if ($("reg-qr-modal")) $("reg-qr-modal").hidden = false;
@@ -529,6 +751,7 @@
 
     list.innerHTML = filtered
       .map((rec) => {
+        const code = getRecordTagNo(rec);
         const status = String(rec.status || "submitted").toLowerCase();
         const isCancelled = status === "cancelled";
         const isSubmitted = status === "submitted";
@@ -578,7 +801,7 @@
         return `
           <article class="reg-tracker-item">
             <div class="reg-tracker-left">
-              <div class="reg-tracker-title">${escapeHtml(rec.regNo || rec.id)} · ${escapeHtml(rec.title)}</div>
+              <div class="reg-tracker-title">${escapeHtml(code)} · ${escapeHtml(rec.title)}</div>
               <div class="reg-tracker-meta">Applicant: ${escapeHtml(rec.owner)} · ${escapeHtml(rec.submittedAt || "")}</div>
               <span class="reg-status-pill ${isCancelled ? "is-cancelled" : ""}">${pillText}</span>
             </div>
@@ -593,32 +816,57 @@
 
     list.querySelectorAll("[data-qr]").forEach((btn) =>
       btn.addEventListener("click", () => {
-        const rec = records.find((r) => r.id === btn.dataset.qr);
+        const rec = records.find((r) => String(r.id) === String(btn.dataset.qr));
         if (rec) openQrModal(rec);
       })
     );
 
     list.querySelectorAll("[data-softcopy]").forEach((btn) =>
       btn.addEventListener("click", () => {
-        const rec = records.find((r) => r.id === btn.dataset.softcopy);
+        const rec = records.find((r) => String(r.id) === String(btn.dataset.softcopy));
         if (rec) downloadSoftCopy(rec);
       })
     );
 
     list.querySelectorAll("[data-cancel]").forEach((btn) =>
       btn.addEventListener("click", () => {
-        const rec = records.find((r) => r.id === btn.dataset.cancel);
+        const rec = records.find((r) => String(r.id) === String(btn.dataset.cancel));
         if (!rec || String(rec.status || "submitted").toLowerCase() !== "submitted") return;
+        const code = getRecordTagNo(rec);
         openConfirm(
           "Cancel Registration?",
-          `Mark ${rec.regNo || rec.id} as CANCELLED? Audit trail stays intact.`,
+          `Mark ${code} as CANCELLED? Audit trail stays intact.`,
           "Yes, Cancel",
-          () => {
+          async () => {
+            const token = getAuthToken();
+            const backendRoutes = {
+              pet: { re: /^PET-/i, path: "pet", mapper: mapBackendPetRecord },
+              senior: { re: /^OSCA-/i, path: "senior", mapper: mapBackendSeniorRecord },
+              pwd: { re: /^PWD-/i, path: "pwd", mapper: mapBackendPwdRecord },
+              volunteer: { re: /^(HLT|DRR|ENV|EDU|EVT|SKK)-/i, path: "volunteer", mapper: mapBackendVolunteerRecord },
+            };
+            const cfg = backendRoutes[rec.type];
+            if (token && cfg && cfg.re.test(code)) {
+              try {
+                const res = await fetch(`${API_BASE}/registrations/${cfg.path}/${encodeURIComponent(code)}/cancel`, {
+                  method: "PATCH",
+                  headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+                  body: JSON.stringify({ reason: "Cancelled by resident via portal" }),
+                });
+                if (!res.ok) { showToast(`Cancel failed (${res.status}).`); return; }
+                const updated = await res.json();
+                Object.assign(rec, cfg.mapper(updated));
+                lastSyncSignature = buildRecordsSignature(records);
+                saveRecords(); updateKpis(); renderTracker();
+                showToast(`Cancelled ${code} in backend.`);
+                return;
+              } catch (_) { showToast("Cannot reach backend API."); return; }
+            }
+
             rec.status = "cancelled";
-            saveRecords();
-            updateKpis();
-            renderTracker();
-            showToast(`Cancelled ${rec.regNo || rec.id}.`);
+            lastSyncSignature = buildRecordsSignature(records);
+            saveRecords(); updateKpis(); renderTracker();
+            showToast(`Cancelled ${code} locally.`);
           }
         );
       })
@@ -626,18 +874,34 @@
 
     list.querySelectorAll("[data-delete]").forEach((btn) =>
       btn.addEventListener("click", () => {
-        const targetId = btn.dataset.delete;
-        const rec = records.find((r) => r.id === targetId);
+        const targetId = String(btn.dataset.delete);
+        const rec = records.find((r) => String(r.id) === targetId);
+        const code = getRecordTagNo(rec) || targetId;
         openConfirm(
           "Delete Registration?",
-          `Permanently remove ${rec?.regNo || targetId} from My Registration?`,
+          `Permanently remove ${code} from My Registration?`,
           "Delete",
-          () => {
-            records = records.filter((r) => r.id !== targetId);
-            saveRecords();
-            updateKpis();
-            renderTracker();
-            showToast(`Deleted ${rec?.regNo || targetId}.`);
+          async () => {
+            const token = getAuthToken();
+            const backendRoutes = {
+              pet: { re: /^PET-/i, path: "pet" },
+              senior: { re: /^OSCA-/i, path: "senior" },
+              pwd: { re: /^PWD-/i, path: "pwd" },
+              volunteer: { re: /^(HLT|DRR|ENV|EDU|EVT|SKK)-/i, path: "volunteer" },
+            };
+            const cfg = rec ? backendRoutes[rec.type] : null;
+            if (token && cfg && cfg.re.test(code)) {
+              try {
+                const res = await fetch(`${API_BASE}/registrations/${cfg.path}/${encodeURIComponent(code)}`, {
+                  method: "DELETE", headers: { Authorization: `Bearer ${token}` },
+                });
+                if (!res.ok && res.status !== 404) { showToast(`Delete failed (${res.status}).`); return; }
+              } catch (_) {}
+            }
+            records = records.filter((r) => String(r.id) !== targetId);
+            lastSyncSignature = buildRecordsSignature(records);
+            saveRecords(); updateKpis(); renderTracker();
+            showToast(`Deleted ${code}.`);
           }
         );
       })
@@ -660,6 +924,8 @@
       $("reg-module-frame").style.height = "920px";
       $("reg-module-frame").src = MODULE_PATHS[activeTab];
       setTimeout(syncFrameStickyOffset, 120);
+    } else if (isMyReg) {
+      syncRecordsFromBackend({ silent: true });
     }
   }
 
@@ -685,53 +951,41 @@
       card.addEventListener("click", () => {
         const clicked = card.dataset.kpiType || "all";
         typeFilter = typeFilter === clicked ? "all" : clicked;
-        updateKpis();
-        renderTracker();
+        updateKpis(); renderTracker();
       })
     );
 
-    $("reg-clear-filter-btn")?.addEventListener("click", () => {
-      typeFilter = "all";
-      updateKpis();
-      renderTracker();
-    });
-
+    $("reg-clear-filter-btn")?.addEventListener("click", () => { typeFilter = "all"; updateKpis(); renderTracker(); });
     $("reg-confirm-no")?.addEventListener("click", closeConfirm);
-    $("reg-confirm-yes")?.addEventListener("click", () => {
-      const fn = pendingConfirmFn;
-      closeConfirm();
-      if (typeof fn === "function") fn();
-    });
-
-    $("reg-avatar-btn")?.addEventListener("click", () => {
-      window.location.href = "../../index.html#residents";
-    });
+    $("reg-confirm-yes")?.addEventListener("click", () => { const fn = pendingConfirmFn; closeConfirm(); if (typeof fn === "function") fn(); });
+    $("reg-avatar-btn")?.addEventListener("click", goBackToResidentPortal);
     $("reg-demo-claim-btn")?.addEventListener("click", () => {
       if (!records.length) return;
       records[0].status = "claimed";
       records[0].claimedAt = new Date().toISOString().slice(0, 10);
-      saveRecords();
-      updateKpis();
-      renderTracker();
-      showToast(`Marked ${records[0].regNo || records[0].id} as Claimed.`);
+      lastSyncSignature = buildRecordsSignature(records);
+      saveRecords(); updateKpis(); renderTracker();
+      showToast(`Marked ${getRecordTagNo(records[0])} as Claimed.`);
     });
 
-    $("reg-qr-close")?.addEventListener("click", () => {
-      activeQrRec = null;
-      if ($("reg-qr-modal")) $("reg-qr-modal").hidden = true;
-    });
+    $("reg-qr-close")?.addEventListener("click", () => { activeQrRec = null; if ($("reg-qr-modal")) $("reg-qr-modal").hidden = true; });
     $("reg-qr-download-btn")?.addEventListener("click", () => {
       if (!activeQrRec) return;
       const canvas = $("reg-qr-canvas");
       if (!canvas) return;
       const link = document.createElement("a");
-      link.download = `KB-QR-${activeQrRec.regNo || activeQrRec.id}.png`;
+      link.download = `KB-QR-${getRecordTagNo(activeQrRec)}.png`;
       link.href = canvas.toDataURL("image/png");
       link.click();
     });
 
     window.addEventListener("scroll", syncFrameStickyOffset, { passive: true });
     window.addEventListener("resize", syncFrameStickyOffset, { passive: true });
+    window.addEventListener("focus", () => { if (activeTab === "my-registration") syncRecordsFromBackend({ silent: true, notifyOnChange: true }); });
+    window.addEventListener("pageshow", () => { if (activeTab === "my-registration") syncRecordsFromBackend({ silent: true }); });
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && activeTab === "my-registration") syncRecordsFromBackend({ silent: true, notifyOnChange: true });
+    });
 
     window.addEventListener("message", (event) => {
       const data = event.data;
@@ -740,21 +994,18 @@
         const frame = $("reg-module-frame");
         const nextHeight = Math.max(760, Math.min(1800, Math.round(Number(data.height) || 920)));
         const prevHeight = parseInt(frame.style.height || "0", 10) || 0;
-        if (Math.abs(nextHeight - prevHeight) >= 16) {
-          frame.style.height = `${nextHeight}px`;
-        }
+        if (Math.abs(nextHeight - prevHeight) >= 16) frame.style.height = `${nextHeight}px`;
       }
       if (data.type === "KB_REG_SUBMITTED" && data.record) {
-        records.unshift(data.record);
-        saveRecords();
-        updateKpis();
-        renderTracker();
-        showToast(`Submitted ${data.record.regNo || data.record.id}.`);
+        upsertRecord(data.record);
+        lastSyncSignature = buildRecordsSignature(records);
+        saveRecords(); updateKpis(); renderTracker();
+        showToast(`Submitted ${getRecordTagNo(data.record)}.`);
       }
     });
   }
 
-  function init() {
+  async function init() {
     const params = new URLSearchParams(window.location.search);
     const requestedTab = params.get("tab");
     loadRecords();
@@ -764,6 +1015,8 @@
     setTab(validTab);
     updateKpis();
     renderTracker();
+    await syncRecordsFromBackend({ silent: true });
+    startAutoSync();
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);

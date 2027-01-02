@@ -1,5 +1,6 @@
 (function () {
   const STORAGE_KEY = "kb_registrations_records_v1";
+  const API_BASE = window.KB_API_BASE || "http://127.0.0.1:8000/api";
   const PREVIEW_SLOTS = 5;
   const $ = (id) => document.getElementById(id);
 
@@ -18,6 +19,21 @@
 
   const escapeHtml = (v) => String(v || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   const chk = (a) => (a ? "&#9746;" : "&#9744;");
+
+  function getAuthToken() {
+    const keys = ["kb_access_token", "kb_token", "access_token", "token"];
+    for (const k of keys) {
+      const val = localStorage.getItem(k) || sessionStorage.getItem(k);
+      if (val) return val.replace(/^Bearer\s+/i, "").trim();
+    }
+    try {
+      const rawUser = localStorage.getItem("kb_user") || sessionStorage.getItem("kb_user");
+      const user = rawUser ? JSON.parse(rawUser) : null;
+      if (user?.access_token) return String(user.access_token).replace(/^Bearer\s+/i, "").trim();
+      if (user?.token) return String(user.token).replace(/^Bearer\s+/i, "").trim();
+    } catch (_) {}
+    return "";
+  }
 
   function generateDraftTagNo() {
     const year = new Date().getFullYear();
@@ -292,29 +308,120 @@
     renderConfirmProofSummary();
   }
 
-  function submitPetRegistration() {
+  async function submitPetRegistration() {
+    const submitBtn = $("pet-confirm-submit-btn");
+    if (submitBtn) submitBtn.disabled = true;
+
     const today = getTodayIso();
-    const owner = [$("pet-owner-first")?.value.trim(), $("pet-owner-last")?.value.trim()].filter(Boolean).join(" ") || "Resident";
+    const ownerLast = $("pet-owner-last")?.value.trim() || "";
+    const ownerFirst = $("pet-owner-first")?.value.trim() || "";
+    const ownerMiddle = $("pet-owner-middle")?.value.trim() || "";
+    const ownerSuffix = $("pet-owner-suffix")?.value.trim() || "";
+    const owner = [ownerFirst, ownerMiddle, ownerLast, ownerSuffix].filter(Boolean).join(" ") || "Resident";
     const petName = $("pet-name")?.value.trim() || "Pet";
-    const tagNo = $("pet-tag-no")?.value.trim() || generateDraftTagNo();
+    const species = $("pet-species")?.value || "Canine";
+    const breed = $("pet-breed")?.value.trim() || "";
+    const sex = $("pet-sex")?.value || "Male";
+    const repro = $("pet-repro")?.value || "Intact";
+    const draftTagNo = $("pet-tag-no")?.value.trim() || generateDraftTagNo();
+
+    const regProofFile = $("pet-reg-proof-file")?.files?.[0] || null;
+    const vaxProofFile = $("pet-vax-proof-file")?.files?.[0] || null;
+
+    const token = getAuthToken();
+    const headers = token ? { Authorization: `Bearer ${token}` } : {};
+
+    let created = null;
+    try {
+      let res;
+      if (regProofFile || vaxProofFile) {
+        const fd = new FormData();
+        fd.append("owner_last_name", ownerLast || "Resident");
+        fd.append("owner_first_name", ownerFirst || "Resident");
+        fd.append("owner_middle_name", ownerMiddle);
+        fd.append("owner_suffix", ownerSuffix);
+        fd.append("owner_contact", $("pet-owner-contact")?.value.trim() || "");
+        fd.append("owner_email", $("pet-owner-email")?.value.trim() || "");
+        fd.append("owner_address", [
+          $("pet-owner-purok")?.value.trim(),
+          $("pet-owner-barangay")?.value.trim(),
+          $("pet-owner-city")?.value.trim(),
+        ].filter(Boolean).join(", "));
+        fd.append("pet_name", petName);
+        fd.append("species", species);
+        fd.append("breed", breed);
+        fd.append("sex", sex);
+        fd.append("reproductive_status", repro);
+        if (regProofFile) fd.append("reg_proof", regProofFile);
+        if (vaxProofFile) fd.append("vax_proof", vaxProofFile);
+        res = await fetch(`${API_BASE}/registrations/pet/upload`, {
+          method: "POST",
+          headers,
+          body: fd,
+        });
+      } else {
+        res = await fetch(`${API_BASE}/registrations/pet`, {
+          method: "POST",
+          headers: { ...headers, "Content-Type": "application/json" },
+          body: JSON.stringify({
+            owner_full_name: owner,
+            pet_name: petName,
+            species,
+            breed,
+            sex,
+            reproductive_status: repro,
+            payload: {
+              owner_dob: $("pet-owner-dob")?.value || "",
+              owner_gender: $("pet-owner-gender")?.value || "M",
+              owner_contact: $("pet-owner-contact")?.value.trim() || "",
+              owner_email: $("pet-owner-email")?.value.trim() || "",
+              owner_purok: $("pet-owner-purok")?.value.trim() || "",
+              owner_barangay: $("pet-owner-barangay")?.value.trim() || "",
+              owner_city: $("pet-owner-city")?.value.trim() || "",
+              pet_dob: $("pet-dob")?.value || "",
+              color: $("pet-color")?.value.trim() || "",
+              habitat: $("pet-habitat")?.value || "Local",
+              origin: $("pet-origin")?.value.trim() || "",
+              registration_history: regHistoryRows,
+              vaccines,
+            },
+          }),
+        });
+      }
+
+      if (res.ok) {
+        created = await res.json();
+      } else {
+        const errText = await res.text();
+        console.warn("Pet registration API failed:", res.status, errText);
+      }
+    } catch (err) {
+      console.warn("Pet registration API unreachable, saving locally:", err);
+    }
+
+    const finalTagNo = created?.tag_no || draftTagNo;
     const rec = {
-      id: `PET-${new Date().getFullYear()}-${String(Math.floor(1000 + Math.random() * 9000))}`,
+      id: created?.id ? String(created.id) : finalTagNo,
+      regNo: finalTagNo,
       type: "pet",
-      tagNo,
-      title: `Pet Registration — ${petName} (${$("pet-species")?.value || "Canine"})`,
-      owner,
-      status: "submitted",
-      submittedAt: today,
-      claimedAt: "",
+      tagNo: finalTagNo,
+      title: `Pet Registration — ${created?.pet_name || petName} (${created?.species || species})`,
+      owner: created?.owner_full_name || owner,
+      status: created?.status || "submitted",
+      submittedAt: (created?.submitted_at || today).slice(0, 10),
+      claimedAt: created?.claimed_at ? String(created.claimed_at).slice(0, 10) : "",
+      softCopyUrl: created?.soft_copy_url || "",
       regProofName,
       vaxProofName,
     };
+
     try {
       const cur = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
       cur.unshift(rec);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(cur));
     } catch (_) {}
-    window.parent.postMessage({ type: "KB_REG_SUBMITTED", record: rec }, "*");
+
+    window.parent.postMessage({ type: "KB_REG_SUBMITTED", record: rec, synced: Boolean(created) }, "*");
     if ($("pet-confirm-modal")) $("pet-confirm-modal").hidden = true;
     regProofName = "";
     vaxProofName = "";
@@ -325,6 +432,7 @@
     syncAutoRegDate();
     syncAutoTagNo(true);
     renderPetPreview();
+    if (submitBtn) submitBtn.disabled = false;
   }
 
   function init() {

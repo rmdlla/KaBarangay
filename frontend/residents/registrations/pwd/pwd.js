@@ -1,15 +1,32 @@
 (function () {
   const STORAGE_KEY = "kb_registrations_records_v1";
+  const API_BASE = window.KB_API_BASE || "http://127.0.0.1:8000/api";
   const $ = (id) => document.getElementById(id);
 
   let pwdStep = 1;
   let pwdPhotoUrl = "";
   let pwdReqFileNames = [];
+  let pwdReqFiles = [];
   let lastReportedHeight = 0;
 
   const getTodayIso = () => new Date().toISOString().slice(0, 10);
   const escapeHtml = (v) => String(v || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   const chk = (a) => (a ? "&#9746;" : "&#9744;");
+
+  function getAuthToken() {
+    const keys = ["kb_access_token", "kb_token", "access_token", "token"];
+    for (const k of keys) {
+      const val = localStorage.getItem(k) || sessionStorage.getItem(k);
+      if (val) return val.replace(/^Bearer\s+/i, "").trim();
+    }
+    try {
+      const rawUser = localStorage.getItem("kb_user") || sessionStorage.getItem("kb_user");
+      const user = rawUser ? JSON.parse(rawUser) : null;
+      if (user?.access_token) return String(user.access_token).replace(/^Bearer\s+/i, "").trim();
+      if (user?.token) return String(user.token).replace(/^Bearer\s+/i, "").trim();
+    } catch (_) {}
+    return "";
+  }
 
   function splitFamilyName(raw) {
     const clean = String(raw || "").trim();
@@ -98,7 +115,9 @@
       .join("");
     list.querySelectorAll("[data-rm-req]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        pwdReqFileNames.splice(Number(btn.dataset.rmReq), 1);
+        const idx = Number(btn.dataset.rmReq);
+        pwdReqFileNames.splice(idx, 1);
+        pwdReqFiles.splice(idx, 1);
         renderReqFileList();
         renderConfirmProofSummary();
         setTimeout(reportHeight, 30);
@@ -349,34 +368,142 @@
     window.parent.postMessage({ type: "KB_REG_MODAL_OPEN", open: false }, "*");
   }
 
-  function submitPwdRegistration() {
-    const owner = [$("pwd-first-name")?.value.trim(), $("pwd-last-name")?.value.trim()].filter(Boolean).join(" ") || "PWD Resident";
-    const regNo = $("pwd-reg-no")?.value.trim() || generateDraftPwdNo();
+  async function submitPwdRegistration() {
+    const submitBtn = $("pwd-confirm-submit-btn");
+    if (submitBtn) submitBtn.disabled = true;
+
+    const first = $("pwd-first-name")?.value.trim() || "PWD";
+    const middle = $("pwd-middle-name")?.value.trim() || "";
+    const last = $("pwd-last-name")?.value.trim() || "Resident";
+    const owner = [first, middle, last].filter(Boolean).join(" ");
+    const disabilityType = $("pwd-disability-type")?.value || "";
+    const sex = $("pwd-sex")?.value || "";
+    const civilStatus = $("pwd-civil")?.value || "";
+    const contact = $("pwd-contact")?.value.trim() || "";
+    const addressSummary = [
+      $("pwd-addr-house")?.value.trim(),
+      $("pwd-addr-brgy")?.value.trim(),
+      $("pwd-addr-muni")?.value.trim(),
+      $("pwd-addr-prov")?.value.trim(),
+      $("pwd-addr-region")?.value.trim(),
+    ].filter(Boolean).join(", ");
+    const draftPwdNo = $("pwd-reg-no")?.value.trim() || generateDraftPwdNo();
+    const today = $("pwd-date")?.value || getTodayIso();
+
+    const photoFile = $("pwd-photo-file")?.files?.[0] || null;
+    const token = getAuthToken();
+    const headers = token ? { Authorization: `Bearer ${token}` } : {};
+
+    let created = null;
+    try {
+      let res;
+      if (photoFile || pwdReqFiles.length) {
+        const fd = new FormData();
+        fd.append("first_name", first);
+        fd.append("middle_name", middle);
+        fd.append("last_name", last);
+        fd.append("disability_type", disabilityType);
+        fd.append("sex", sex);
+        fd.append("civil_status", civilStatus);
+        fd.append("contact_no", contact);
+        fd.append("address_summary", addressSummary);
+        if (photoFile) fd.append("photo", photoFile);
+        pwdReqFiles.forEach((f) => fd.append("requirements", f));
+        res = await fetch(`${API_BASE}/registrations/pwd/upload`, {
+          method: "POST",
+          headers,
+          body: fd,
+        });
+      } else {
+        res = await fetch(`${API_BASE}/registrations/pwd`, {
+          method: "POST",
+          headers: { ...headers, "Content-Type": "application/json" },
+          body: JSON.stringify({
+            applicant_full_name: owner,
+            first_name: first,
+            middle_name: middle,
+            last_name: last,
+            disability_type: disabilityType,
+            sex,
+            civil_status: civilStatus,
+            contact_no: contact,
+            address_summary: addressSummary,
+            payload: {
+              ailment: $("pwd-ailment")?.value.trim() || "",
+              tel: $("pwd-tel")?.value.trim() || "",
+              email: $("pwd-email")?.value.trim() || "",
+              dob: $("pwd-dob")?.value || "",
+              age: $("pwd-age")?.value || "",
+              nationality: $("pwd-nationality")?.value.trim() || "",
+              blood_type: $("pwd-blood")?.value || "",
+              educational_status: $("pwd-educ")?.value || "",
+              employment_status: $("pwd-employment")?.value || "",
+              employer_nature: $("pwd-employer-nature")?.value || "",
+              employment_type: $("pwd-employment-type")?.value || "",
+              skill_type: $("pwd-skill-type")?.value || "",
+              sss: $("pwd-sss")?.value.trim() || "",
+              gsis: $("pwd-gsis")?.value.trim() || "",
+              philhealth: $("pwd-philhealth")?.value.trim() || "",
+              philhealth_member: Boolean($("pwd-ph-member")?.checked),
+              philhealth_dependent: Boolean($("pwd-ph-dependent")?.checked),
+              org_name: $("pwd-org-name")?.value.trim() || "",
+              org_contact_person: $("pwd-org-contact-person")?.value.trim() || "",
+              org_address: $("pwd-org-addr")?.value.trim() || "",
+              org_tel: $("pwd-org-tel")?.value.trim() || "",
+              tax_claimant_name: $("pwd-tax-name")?.value.trim() || "",
+              tax_claimant_tin: $("pwd-tax-tin")?.value.trim() || "",
+              father_name: $("pwd-father-name")?.value.trim() || "",
+              mother_name: $("pwd-mother-name")?.value.trim() || "",
+              guardian_name: $("pwd-guardian-name")?.value.trim() || "",
+              accomplished_by: $("pwd-accomplished-by")?.value.trim() || "",
+              emergency_person: $("pwd-emerg-person")?.value.trim() || "",
+              emergency_contact: $("pwd-emerg-contact")?.value.trim() || "",
+            },
+          }),
+        });
+      }
+      if (res.ok) {
+        created = await res.json();
+      } else {
+        console.warn("PWD registration API failed:", res.status, await res.text());
+      }
+    } catch (err) {
+      console.warn("PWD registration API unreachable, saving locally:", err);
+    }
+
+    const finalPwdNo = created?.pwd_no || draftPwdNo;
     const rec = {
-      id: regNo,
+      id: created?.id ? String(created.id) : finalPwdNo,
+      regNo: finalPwdNo,
+      pwdNo: finalPwdNo,
       type: "pwd",
-      regNo,
       title: "PWD ID Renewal",
-      owner,
-      status: "submitted",
-      submittedAt: $("pwd-date")?.value || getTodayIso(),
-      claimedAt: "",
+      owner: created?.applicant_full_name || owner,
+      status: created?.status || "submitted",
+      submittedAt: (created?.submitted_at || today).slice(0, 10),
+      claimedAt: created?.claimed_at ? String(created.claimed_at).slice(0, 10) : "",
+      softCopyUrl: created?.soft_copy_url || "",
       requirementFiles: [...pwdReqFileNames],
     };
+
     try {
       const cur = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
       cur.unshift(rec);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(cur));
     } catch (_) {}
-    window.parent.postMessage({ type: "KB_REG_SUBMITTED", record: rec }, "*");
+
+    window.parent.postMessage({ type: "KB_REG_SUBMITTED", record: rec, synced: Boolean(created) }, "*");
     closeModal("pwd-confirm-modal");
     pwdReqFileNames = [];
+    pwdReqFiles = [];
     if ($("pwd-req-files")) $("pwd-req-files").value = "";
+    if ($("pwd-photo-file")) $("pwd-photo-file").value = "";
     renderReqFileList();
     setPwdStep(1);
     syncAutoRegNo(true);
     syncAutoDate();
     renderPwdPreview();
+    if (submitBtn) submitBtn.disabled = false;
   }
 
   function init() {
@@ -407,6 +534,7 @@
       picked.forEach((f) => {
         if (f.name && !pwdReqFileNames.includes(f.name)) {
           pwdReqFileNames.push(f.name);
+          pwdReqFiles.push(f);
         }
       });
       e.target.value = "";

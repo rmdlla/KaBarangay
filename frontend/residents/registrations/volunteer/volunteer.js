@@ -1,5 +1,6 @@
 (function () {
   const STORAGE_KEY = "kb_registrations_records_v1";
+  const API_BASE = window.KB_API_BASE || "http://127.0.0.1:8000/api";
   const $ = (id) => document.getElementById(id);
 
   const CATEGORIES = {
@@ -90,12 +91,40 @@
   let volSigTransparentUrl = "";
   let printedNameEdited = false;
   let volReqFileNames = [];
+  let volReqFiles = [];
   let volConsentFileName = "";
   let lastReportedHeight = 0;
 
   const getTodayIso = () => new Date().toISOString().slice(0, 10);
   const escapeHtml = (v) => String(v || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   const chk = (a) => (a ? "&#9746;" : "&#9744;");
+
+  function getAuthToken() {
+    const keys = ["kb_access_token", "kb_token", "access_token", "token"];
+    for (const k of keys) {
+      const val = localStorage.getItem(k) || sessionStorage.getItem(k);
+      if (val) return val.replace(/^Bearer\s+/i, "").trim();
+    }
+    try {
+      const rawUser = localStorage.getItem("kb_user") || sessionStorage.getItem("kb_user");
+      const user = rawUser ? JSON.parse(rawUser) : null;
+      if (user?.access_token) return String(user.access_token).replace(/^Bearer\s+/i, "").trim();
+      if (user?.token) return String(user.token).replace(/^Bearer\s+/i, "").trim();
+    } catch (_) {}
+    return "";
+  }
+
+  function dataUrlToFile(dataUrl, filename) {
+    if (!dataUrl || !dataUrl.startsWith("data:")) return null;
+    const parts = dataUrl.split(",");
+    const mimeMatch = parts[0].match(/:(.*?);/);
+    const mime = mimeMatch ? mimeMatch[1] : "image/png";
+    const binary = atob(parts[1] || "");
+    const len = binary.length;
+    const arr = new Uint8Array(len);
+    for (let i = 0; i < len; i += 1) arr[i] = binary.charCodeAt(i);
+    return new File([arr], filename, { type: mime });
+  }
 
   function hasCategory() {
     return Boolean(currentCat && CATEGORIES[currentCat]);
@@ -399,7 +428,9 @@
       .join("");
     list.querySelectorAll("[data-rm-req]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        volReqFileNames.splice(Number(btn.dataset.rmReq), 1);
+        const idx = Number(btn.dataset.rmReq);
+        volReqFileNames.splice(idx, 1);
+        volReqFiles.splice(idx, 1);
         renderReqFileList();
         renderConfirmProofSummary();
         setTimeout(reportHeight, 30);
@@ -626,43 +657,133 @@
     window.parent.postMessage({ type: "KB_REG_MODAL_OPEN", open: false }, "*");
   }
 
-  function submitRegistration() {
+  async function submitRegistration() {
     if (!currentCat) return;
-    const owner = [$("vol-first-name")?.value.trim(), $("vol-last-name")?.value.trim()].filter(Boolean).join(" ") || "Volunteer Resident";
-    const regNo = getOrCreateRegNo(currentCat);
+    const submitBtn = $("vol-confirm-submit-btn");
+    if (submitBtn) submitBtn.disabled = true;
+
+    const first = $("vol-first-name")?.value.trim() || "Volunteer";
+    const middle = $("vol-middle-name")?.value.trim() || "";
+    const last = $("vol-last-name")?.value.trim() || "Resident";
+    const suffix = $("vol-suffix")?.value || "";
+    const owner = [first, middle, last, suffix].filter(Boolean).join(" ");
+    const printedName = ($("vol-printed-name")?.value.trim() || getAutoPrintedName()).toUpperCase();
+    const draftRegNo = getOrCreateRegNo(currentCat);
+    const today = $("vol-date")?.value || getTodayIso();
+    const programs = Array.from(selectedSubPrograms);
+
+    const payloadObj = {
+      dob: $("vol-dob")?.value || "",
+      age: $("vol-age")?.value || "",
+      residency_years: $("vol-residency")?.value || "",
+      email: $("vol-email")?.value.trim() || "",
+      facebook: $("vol-fb")?.value.trim() || "",
+      emergency_name: $("vol-emerg-name")?.value.trim() || "",
+      emergency_relationship: $("vol-emerg-rel")?.value || "",
+      emergency_contact: $("vol-emerg-phone")?.value.trim() || "",
+      printed_name: printedName,
+      has_signature: Boolean(volSigTransparentUrl),
+      programs,
+      details: { ...extraState },
+    };
+
+    const photoFile = $("vol-photo-file")?.files?.[0] || null;
+    const consentFile = $("vol-consent-file")?.files?.[0] || null;
+    const sigFile = volSigTransparentUrl ? dataUrlToFile(volSigTransparentUrl, "signature.png") : null;
+    const token = getAuthToken();
+    const headers = token ? { Authorization: `Bearer ${token}` } : {};
+
+    let created = null;
+    try {
+      let res;
+      if (photoFile || consentFile || sigFile || volReqFiles.length) {
+        const fd = new FormData();
+        fd.append("category", currentCat);
+        fd.append("first_name", first);
+        fd.append("middle_name", middle);
+        fd.append("last_name", last);
+        fd.append("suffix", suffix);
+        fd.append("sex", $("vol-sex")?.value || "");
+        fd.append("civil_status", $("vol-civil")?.value || "");
+        fd.append("contact_no", $("vol-mobile")?.value.trim() || "");
+        fd.append("address_summary", $("vol-address")?.value.trim() || "");
+        fd.append("payload_json", JSON.stringify(payloadObj));
+        if (photoFile) fd.append("photo", photoFile);
+        if (consentFile) fd.append("consent_file", consentFile);
+        if (sigFile) fd.append("signature_file", sigFile);
+        volReqFiles.forEach((f) => fd.append("requirements", f));
+        res = await fetch(`${API_BASE}/registrations/volunteer/upload`, {
+          method: "POST",
+          headers,
+          body: fd,
+        });
+      } else {
+        res = await fetch(`${API_BASE}/registrations/volunteer`, {
+          method: "POST",
+          headers: { ...headers, "Content-Type": "application/json" },
+          body: JSON.stringify({
+            category: currentCat,
+            applicant_full_name: owner,
+            first_name: first,
+            middle_name: middle,
+            last_name: last,
+            suffix,
+            sex: $("vol-sex")?.value || "",
+            civil_status: $("vol-civil")?.value || "",
+            contact_no: $("vol-mobile")?.value.trim() || "",
+            address_summary: $("vol-address")?.value.trim() || "",
+            payload: payloadObj,
+          }),
+        });
+      }
+      if (res.ok) {
+        created = await res.json();
+      } else {
+        console.warn("Volunteer registration API failed:", res.status, await res.text());
+      }
+    } catch (err) {
+      console.warn("Volunteer registration API unreachable, saving locally:", err);
+    }
+
+    const finalRegNo = created?.reg_no || draftRegNo;
     const rec = {
-      id: regNo,
+      id: created?.id ? String(created.id) : finalRegNo,
       type: "volunteer",
-      category: currentCat,
-      regNo,
+      category: created?.category || currentCat,
+      regNo: finalRegNo,
       title: CATEGORIES[currentCat].title,
-      owner,
-      printedName: ($("vol-printed-name")?.value.trim() || getAutoPrintedName()).toUpperCase(),
+      owner: created?.applicant_full_name || owner,
+      printedName,
       hasSignature: Boolean(volSigTransparentUrl),
-      programs: Array.from(selectedSubPrograms),
-      status: "submitted",
-      submittedAt: $("vol-date")?.value || getTodayIso(),
-      claimedAt: "",
+      programs,
+      status: created?.status || "submitted",
+      submittedAt: (created?.submitted_at || today).slice(0, 10),
+      claimedAt: created?.claimed_at ? String(created.claimed_at).slice(0, 10) : "",
+      softCopyUrl: created?.soft_copy_url || "",
       requirementFiles: [...volReqFileNames],
       parentalConsentFile: volConsentFileName,
       details: { ...extraState },
     };
+
     try {
       const cur = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
       cur.unshift(rec);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(cur));
     } catch (_) {}
-    window.parent.postMessage({ type: "KB_REG_SUBMITTED", record: rec }, "*");
+
+    window.parent.postMessage({ type: "KB_REG_SUBMITTED", record: rec, synced: Boolean(created) }, "*");
     closeModal("vol-confirm-modal");
 
     delete generatedIds[currentCat];
     selectedSubPrograms.clear();
     extraState = {};
     volReqFileNames = [];
+    volReqFiles = [];
     volConsentFileName = "";
     volSigRawDataUrl = "";
     volSigTransparentUrl = "";
     printedNameEdited = false;
+    if ($("vol-photo-file")) $("vol-photo-file").value = "";
     if ($("vol-req-files")) $("vol-req-files").value = "";
     if ($("vol-consent-file")) $("vol-consent-file").value = "";
     if ($("vol-sig-file")) $("vol-sig-file").value = "";
@@ -674,6 +795,7 @@
     renderReqFileList();
     setVolStep(1);
     renderPreview();
+    if (submitBtn) submitBtn.disabled = false;
   }
 
   function init() {
@@ -791,7 +913,10 @@
     $("vol-req-files")?.addEventListener("change", (e) => {
       const picked = Array.from(e.target?.files || []);
       picked.forEach((f) => {
-        if (f.name && !volReqFileNames.includes(f.name)) volReqFileNames.push(f.name);
+        if (f.name && !volReqFileNames.includes(f.name)) {
+          volReqFileNames.push(f.name);
+          volReqFiles.push(f);
+        }
       });
       e.target.value = "";
       renderReqFileList();
